@@ -59,7 +59,7 @@ public class CanliActivity extends Activity {
         sv.addView(k);
         setContentView(sv);
 
-        TextView bas = yazi(yeni ? "✦ HERMES SUNUCU · hermesyeni" : "☁ NEXTCLOUD SUNUCU · hermesserver", 22, t.baslik);
+        TextView bas = yazi(yeni ? "✦ YENİ SUNUCU · hermesyeni" : "☁ ESKİ SUNUCU · hermesserver", 22, t.baslik);
         bas.setTypeface(t.mono ? Typeface.MONOSPACE : Typeface.DEFAULT_BOLD, Typeface.BOLD);
         k.addView(bas);
         k.addView(deger = yazi("Yükleniyor…", 26, t.tamam));

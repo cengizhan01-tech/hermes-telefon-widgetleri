@@ -13,7 +13,7 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
 
-/** Nextcloud Sunucu · hermesserver: Beszel (donanım, kaynak, konteyner) + hermesserver-bakim.json (Nextcloud, bakım, yedek). */
+/** Eski Sunucu · hermesserver: Beszel (donanım, kaynak, konteyner) + hermesserver-bakim.json (Nextcloud, bakım, yedek). */
 public class NextcloudWidget extends AppWidgetProvider {
     public static final String ACTION_REFRESH = "net.hermes.orbakiye.NEXTCLOUD_REFRESH";
     static volatile SunucuVeri son;
@@ -69,7 +69,7 @@ public class NextcloudWidget extends AppWidgetProvider {
         for (int id : ids) {
             RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.nextcloud_widget);
             v.setInt(R.id.root, "setBackgroundResource", t.bg);
-            v.setTextViewText(R.id.n_title, t.mono ? "▌ NEXTCLOUD SUNUCU // hermesserver" : "☁  NEXTCLOUD SUNUCU · hermesserver");
+            v.setTextViewText(R.id.n_title, t.mono ? "▌ ESKİ SUNUCU // hermesserver" : "☁  ESKİ SUNUCU · hermesserver");
             v.setTextColor(R.id.n_title, t.baslik);
             v.setTextColor(R.id.n_refresh, t.ayar);
             for (int x : new int[] { R.id.n_sec_nc, R.id.n_sec_bakim, R.id.n_sec_kont }) v.setTextColor(x, t.baslik);

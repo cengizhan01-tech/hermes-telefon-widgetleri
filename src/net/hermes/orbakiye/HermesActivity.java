@@ -129,7 +129,7 @@ public class HermesActivity extends Activity {
         icerik.removeAllViews();
 
         TextView b = new TextView(this);
-        b.setText(t.mono ? "▌ HERMES SUNUCU // hermesyeni" : "✦ HERMES SUNUCU · hermesyeni");
+        b.setText(t.mono ? "▌ YENİ SUNUCU // hermesyeni" : "✦ YENİ SUNUCU · hermesyeni");
         b.setTextSize(22);
         b.setTextColor(t.baslik);
         b.setTypeface(t.mono ? android.graphics.Typeface.MONOSPACE : android.graphics.Typeface.DEFAULT_BOLD, android.graphics.Typeface.BOLD);

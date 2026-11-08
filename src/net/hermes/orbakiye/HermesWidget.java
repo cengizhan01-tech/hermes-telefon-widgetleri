@@ -75,7 +75,7 @@ public class HermesWidget extends AppWidgetProvider {
         for (int id : ids) {
             RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.hermes_widget);
             v.setInt(R.id.root, "setBackgroundResource", t.bg);
-            v.setTextViewText(R.id.h_title, t.mono ? "▌ HERMES SUNUCU // hermesyeni" : "✦  HERMES SUNUCU · hermesyeni");
+            v.setTextViewText(R.id.h_title, t.mono ? "▌ YENİ SUNUCU // hermesyeni" : "✦  YENİ SUNUCU · hermesyeni");
             v.setTextColor(R.id.h_title, t.baslik);
             v.setTextColor(R.id.h_refresh, t.ayar);
             for (int x : new int[] { R.id.h_gateway, R.id.h_model, R.id.h_detay, R.id.h_isi, R.id.h_bakim, R.id.h_ssd, R.id.h_calisma }) v.setTextColor(x, t.aciklama);

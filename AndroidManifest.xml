@@ -54,14 +54,14 @@
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/codex_widget_info" />
         </receiver>
-        <receiver android:name=".HermesWidget" android:exported="true" android:label="Hermes Sunucu · hermesyeni">
+        <receiver android:name=".HermesWidget" android:exported="true" android:label="Yeni Sunucu · hermesyeni">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
                 <action android:name="net.hermes.orbakiye.HERMES_REFRESH" />
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/hermes_widget_info" />
         </receiver>
-        <receiver android:name=".NextcloudWidget" android:exported="true" android:label="Nextcloud Sunucu · hermesserver">
+        <receiver android:name=".NextcloudWidget" android:exported="true" android:label="Eski Sunucu · hermesserver">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
                 <action android:name="net.hermes.orbakiye.NEXTCLOUD_REFRESH" />

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Nextcloud Sunucu · hermesserver widget'ı (yapı hermes_widget.xml ile aynı) -->
+<!-- Eski Sunucu · hermesserver widget'ı (yapı hermes_widget.xml ile aynı) -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/root"
     android:layout_width="match_parent"
