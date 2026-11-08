@@ -1,6 +1,6 @@
 # Hermes telefon widget'ları
 
-OpenRouter bakiyenizi, Hermes sunucunuzun durumunu ve ChatGPT/Codex ile Claude limitlerini Android ana ekranında izleyin. Tek uygulamada dört ayrıntılı widget ve bir Durum Şeridi bulunur. Sunucu verileri kendi Hermes Agent + Homepage kurulumunuzdan gelir; Beszel isteğe bağlıdır. Erişim için Tailscale gibi özel bir ağ kullanın. Saf Java, Gradle yok (`aapt2 + javac + d8 + apksigner`).
+OpenRouter bakiyenizi, Hermes sunucunuzun durumunu ve ChatGPT/Codex ile Claude limitlerini Android ana ekranında izleyin. Tek uygulamada beş ayrıntılı widget ve bir Durum Şeridi bulunur. İki sunucu ayrı ayrı izlenebilir; sunucu widget'ına iki kez dokununca canlı ekran açılır. Sunucu verileri kendi Hermes Agent + Homepage kurulumunuzdan gelir; Beszel isteğe bağlıdır. Erişim için Tailscale gibi özel bir ağ kullanın. Saf Java, Gradle yok (`aapt2 + javac + d8 + apksigner`).
 
 ## Görünüm
 
@@ -14,7 +14,7 @@ Bu önizlemeler gerçek telefon ekran görüntülerinden hazırlandı ve gizlili
 **Hızlı başlangıç:** [Son sürümden](https://github.com/cengizhan01-tech/hermes-telefon-widgetleri/releases/latest) APK'yı indirin ve uygulamayı kurun. Sonra ihtiyacınıza uygun yolu seçin:
 
 1. **Yalnız OpenRouter bakiyesi:** Uygulamaya kendi OpenRouter anahtarınızı girin. Ana ekrana **OR Bakiye** widget'ını ekleyin. Bakiye görünüyorsa kurulum tamamdır. Sunucu adresi gerekmez.
-2. **Kendi Hermes sunucum:** Uygulamaya yalnız özel ağınızdan erişilen sunucu adresini girin. **Hermes Sunucu** widget'ını ekleyin. Sunucu durumu güncelleniyorsa bağlantı çalışıyor. **ChatGPT Kota** ve **Claude Limiti** için kendi kota JSON dosyalarınız gerekir. **Durum Şeridi**, diğer widget'ların önbelleğini kullanır.
+2. **Kendi Hermes sunucum:** Uygulamaya yalnız özel ağınızdan erişilen sunucu adresini girin. **Yeni Sunucu · hermesyeni** widget'ını ekleyin. Sunucu durumu güncelleniyorsa bağlantı çalışıyor. İkinci sunucunuz (örneğin Nextcloud) varsa **Eski Sunucu · hermesserver** widget'ını da ekleyin. **ChatGPT Kota** ve **Claude Limiti** için kendi kota JSON dosyalarınız gerekir. **Durum Şeridi**, diğer widget'ların önbelleğini kullanır.
 
 **Kurz auf Deutsch:** Diese Android-Widgets zeigen je nach Einrichtung dein OpenRouter-Guthaben oder Daten deines eigenen Hermes-Servers. Für das Guthaben genügt dein OpenRouter-Zugang. Für Server- und Limitdaten brauchst du deine eigene Einrichtung. Die App-Oberfläche ist auf Türkisch.
 
@@ -23,7 +23,8 @@ Bu önizlemeler gerçek telefon ekran görüntülerinden hazırlandı ve gizlili
 | Widget | Boyut | Ne gösterir | Neye ihtiyaç duyar |
 |---|---|---|---|
 | **OR Bakiye** (OpenRouter) | 5×8 | harcama hızı, bitiş tahmini, 12 saatlik grafik, etkin model, anahtar/limit özeti | yalnız OpenRouter API anahtarı |
-| **Hermes Sunucu** | 5×8 | sunucu durumu (işlemci/bellek/disk/açık kalma süresi), servisler, etkin Hermes modeli, kısayol düğmeleri | sunucu adresi + Homepage + Hermes paneli (+ Beszel) |
+| **Yeni Sunucu · hermesyeni** | 5×8 | sunucu durumu (işlemci/bellek/disk/açık kalma süresi), servisler, etkin Hermes modeli, bakım, yedek ve konteyner satırı | sunucu adresi + Homepage + Hermes paneli (+ Beszel, + bakım JSON'u) |
+| **Eski Sunucu · hermesserver** | 5×4 | ikinci sunucunun donanımı, işlemci/bellek/disk, sıcaklık, Nextcloud (sürüm, depolama, kullanıcı, cron, veritabanı yedeği), bakım, yedek, konteynerler | sunucu adresi + Beszel + bakım JSON'u |
 | **ChatGPT Kota** | 5×9 | 5 saatlik ve haftalık Codex kotası, geri sayım, %90 / %85 üstünde bildirim | sunucu adresi + kota JSON'u |
 | **Claude Limiti** | 5×9 | 5 saatlik ve haftalık Claude planı, ek kullanım, tempo ve bitiş tahmini | sunucu adresi + kota JSON'u |
 | **Durum Şeridi** | 5×1 | Hermes durumu, kota yüzdeleri, sunucu CPU bilgisi ve uyarılar | diğer widget'ların önbelleği; doğrudan ağ isteği yok |
@@ -47,7 +48,9 @@ Her yeni sürüm aynı anahtarla imzalandığı için Obtainium onu mevcut uygul
    - OpenRouter anahtarınızı yapıştırıp kaydedin (yalnız bu telefonda saklanır).
    - Diğer widget'lar için **Sunucu adresi**ni girin (örnek: `100.x.y.z` ya da `sunucum.ornek.ts.net`). Port yazmayın.
    - İsterseniz Beszel girişini (salt okunur kullanıcı) kaydedin.
-4. Ana ekrana uzun basın → Widget'lar → **OR Bakiye / Hermes Sunucu / ChatGPT Kota / Claude Limiti / Durum Şeridi**.
+4. Ana ekrana uzun basın → Widget'lar → **OR Bakiye / Yeni Sunucu · hermesyeni / Eski Sunucu · hermesserver / ChatGPT Kota / Claude Limiti / Durum Şeridi**.
+
+Beszel'de iki sistemin makine adı (hostname) `hermesyeni` ve `hermesserver` olmalıdır; widget'lar sistemi önce makine adına, sonra kayıt adına göre bulur. Eşleşme yoksa Yeni Sunucu widget'ı öbür sunucunun verisini göstermez.
 
 Sunucu adresi girilmezse sunucu widget'ları "Sunucu adresi girilmemiş" yazar; OR Bakiye anahtarla çalışmaya devam eder.
 
@@ -64,9 +67,10 @@ Sunucu widget'ları, girdiğiniz adres üzerinde kendi hizmetlerinizden okur:
 
 | Kaynak | Adres | Kullanan |
 |---|---|---|
-| Homepage kaynak API'si | `:3000/api/widgets/resources?type=cpu\|memory\|disk\|uptime\|cputemp` | Hermes Sunucu |
-| Hermes paneli | `:9119/api/status`, `:9119/api/model/info` | Hermes Sunucu |
-| Beszel (PocketBase) | `:8090/api/collections/...` (e-posta ve parola uygulamada girilir) | Hermes Sunucu |
+| Homepage kaynak API'si | `:3000/api/widgets/resources?type=cpu\|memory\|disk\|uptime\|cputemp` | Yeni Sunucu |
+| Hermes paneli | `:9119/api/status`, `:9119/api/model/info` | Yeni Sunucu |
+| Beszel (PocketBase) | `:8090/api/collections/...` (e-posta ve parola uygulamada girilir) | iki sunucu widget'ı, canlı ekran |
+| Bakım JSON dosyaları | `:3000/images/hermesyeni-bakim.json`, `:3000/images/hermesserver-bakim.json` (apt, yedek, konteyner, Nextcloud; gizli bilgi YOK) | iki sunucu widget'ı, canlı ekran |
 | Kota JSON dosyaları | `:3000/images/codex-kota.json`, `:3000/images/claude-limit.json` | ChatGPT Kota, Claude Limiti |
 | OpenRouter | `https://openrouter.ai/api/v1/{key,credits,activity}` (anahtar uygulamada girilir) | OR Bakiye |
 
@@ -96,7 +100,7 @@ KEYSTORE_PASS=<kendi-parolan> TOOLS=/c/android-build bash build-orbakiye.sh
 Çıktı: `build/orbakiye.apk`. İlk çalıştırmada `$TOOLS/orbakiye.keystore` yoksa oluşturulur. **Keystore dosyasını ve parolasını paylaşmayın, depoya eklemeyin.** Kendi anahtarınızla imzalanan APK, Sürümler'deki APK'nın üzerine "güncelleme" olarak kurulmaz (imza farklı olur); önce eskisini kaldırın.
 
 ## Klasörler
-- `src/net/hermes/orbakiye/`: Java kaynakları (`*Api`, `*Widget`, `Sunucu`, `App`, `Tema`, `Uyari`, `RefreshService`, `MainActivity` / `HermesActivity`)
+- `src/net/hermes/orbakiye/`: Java kaynakları (`*Api`, `*Widget`, `Sunucu`, `App`, `Tema`, `Uyari`, `RefreshService`, `MainActivity` / `HermesActivity` / `CanliActivity`)
 - `res/`: düzenler, temalar (aurora, cyber, ice, matrix, ocean, sunset), widget tanımları
 - `tools/telefona-kur.ps1`: bilgisayardan tek komutla kurulum (adb)
 - `tools/claude-limit-gonder.ps1`: eski yöntem; Claude limit JSON'unu adb ile telefona iter (artık sunucudan okunuyor, yedek olarak duruyor)
