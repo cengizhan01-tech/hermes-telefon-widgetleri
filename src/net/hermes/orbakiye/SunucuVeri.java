@@ -42,6 +42,11 @@ class SunucuVeri {
         return bes != null && bes.ok && "up".equalsIgnoreCase(bes.durum);
     }
 
+    /** Bayat veri asla yeşil görünmesin: zaman damgası sınırdan eskiyse true. */
+    static boolean eskiMi(long ms, long sinirMs) {
+        return ms > 0 && System.currentTimeMillis() - ms > sinirMs;
+    }
+
     // ---------- metin yardımcıları ----------
 
     static String once(long epochMs) {

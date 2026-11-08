@@ -204,6 +204,14 @@ public class MainActivity extends Activity {
         k.addView(uyariDugme);
         k.addView(sessizDugme);
         k.addView(testDugme);
+        Button pilDugme = new Button(this);
+        pilDugme.setText("Xiaomi: otomatik başlatma ve pil ayarı (widget'lar donmasın)");
+        pilDugme.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                xiaomiAyar();
+            }
+        });
+        k.addView(pilDugme);
         k.addView(kotaOrnek);
         k.addView(claudeOrnek);
         k.addView(widgetEkle);
@@ -253,6 +261,23 @@ public class MainActivity extends Activity {
 
     String sessizYazi() {
         return "Sessiz saatler 22:00–03:45: " + (Uyari.sessizSaatAcik(this) ? "AÇIK (sorgu/bildirim yok)" : "KAPALI") + "  (değiştirmek için dokun)";
+    }
+
+    /** HyperOS/MIUI ön plan servisini de durdurabilir: Autostart ekranını, yoksa uygulama ayrıntılarını aç. */
+    void xiaomiAyar() {
+        sonuc.setText("1) Otomatik başlatmayı AÇ.\n2) Pil tasarrufu: \"Kısıtlama yok\" seç.\n3) Son uygulamalar ekranında uygulamayı kilitle.\nHyperOS güncellemesinden sonra bu ayarları yeniden kontrol et.");
+        Intent[] dene = new Intent[] {
+            new Intent().setComponent(new android.content.ComponentName("com.miui.securitycenter", "com.miui.permcenter.autostart.AutoStartManagementActivity")),
+            new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.parse("package:" + getPackageName()))
+        };
+        for (Intent i : dene) {
+            try {
+                startActivity(i);
+                return;
+            } catch (Exception e) {
+                // bu cihazda yok: sıradakini dene
+            }
+        }
     }
 
     void widgetSabitle() {

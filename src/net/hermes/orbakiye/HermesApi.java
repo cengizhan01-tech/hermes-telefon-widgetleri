@@ -211,6 +211,17 @@ public class HermesApi {
                 v.maxCikti = cap.optLong("max_output_tokens", 0);
             }
         } catch (Exception e) { }
+        // Yavaş değişen veri (servis yoklaması, Beszel dakikada bir, bakım JSON 5 dk'da bir) 10 sn döngüde yeniden çekilmez.
+        if (svcSon != null && System.currentTimeMillis() - yavasZaman < YAVAS_MS) {
+            v.servisler.addAll(svcSon);
+            v.bes = besSon;
+            v.sv = new SunucuVeri();
+            v.sv.ad = SunucuVeri.YENI;
+            v.sv.bes = besSon;
+            v.sv.bakim = bakimSon;
+            v.sv.zaman = v.zaman;
+            return v;
+        }
         try {
             ExecutorService ex = Executors.newFixedThreadPool(10);
             List<Future<Svc>> isler = new ArrayList<Future<Svc>>();
@@ -233,8 +244,18 @@ public class HermesApi {
         v.sv.bes = v.bes;
         v.sv.bakim = SunucuVeri.bakim(SunucuVeri.YENI);
         v.sv.zaman = v.zaman;
+        svcSon = new ArrayList<Svc>(v.servisler);
+        besSon = v.bes;
+        bakimSon = v.sv.bakim;
+        yavasZaman = System.currentTimeMillis();
         return v;
     }
+
+    static final long YAVAS_MS = 50000L;   // uyarı döngüsü (60 sn) her turda yeni örnek görsün diye 60 sn'den kısa
+    static volatile long yavasZaman;
+    static volatile List<Svc> svcSon;
+    static volatile BeszelApi.Sonuc besSon;
+    static volatile JSONObject bakimSon;
 
     static String gb(long bayt) {
         return String.format(java.util.Locale.US, "%.1f GB", bayt / 1073741824.0);

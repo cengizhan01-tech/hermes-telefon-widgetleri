@@ -180,6 +180,26 @@ public class Uyari {
             "Hermes “genel durum”: " + v.genel + ". Gateway: " + v.gwDurum + ".");
     }
 
+    /**
+     * Bir sunucunun Beszel + bakım JSON denetimi (hermesyeni ve hermesserver). Beszel'e ulaşılamazsa
+     * ya da bakım verisi eski/eksikse ilgili konu uyarı üretmez (bayat veri yanlış alarm vermesin).
+     */
+    static void sunucuKontrol(Context c, SunucuVeri d) {
+        if (!acik(c) || d == null || d.bes == null || !d.bes.ok) return;
+        String a = d.ad;
+        degerlendir(c, a + "_cevrim", !d.cevrimici(), 2, a + " çevrim dışı",
+            "Beszel " + a + " için durum: " + d.bes.durum + ". Sunucu kapalı ya da Beszel ajanı durmuş olabilir.");
+        if (!d.cevrimici()) return;
+        degerlendir(c, a + "_kont", d.konteynerSorunlu(), 2, a + ": konteyner sorunu", d.konteynerKisa());
+        if (d.bakim == null || d.bakimEski().length() > 0) return;
+        degerlendir(c, a + "_yedek", d.yedekSorunlu(), 1, a + ": yedek sorunu", d.yedekMetni());
+        org.json.JSONObject k = d.bakim.optJSONObject("bakim");
+        org.json.JSONArray bas = k == null ? null : k.optJSONArray("basarisiz_birim");
+        degerlendir(c, a + "_birim", bas != null && bas.length() > 0, 2, a + ": başarısız systemd birimi",
+            "Başarısız birim: " + SunucuVeri.liste(bas));
+        if (d.bakim.has("nextcloud")) degerlendir(c, a + "_nc", d.nextcloudSorunlu(), 2, "Nextcloud dikkat istiyor", d.nextcloudMetni());
+    }
+
     /** OpenRouter: kredi azaldı ya da hızla eriyor */
     static void orKontrol(Context c, Api.Sonuc s) {
         if (!acik(c) || s == null || !Api.veriVar(s)) return;

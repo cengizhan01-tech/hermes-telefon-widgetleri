@@ -5,7 +5,9 @@ import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.Service;
 import android.appwidget.AppWidgetManager;
+import android.content.BroadcastReceiver;
 import android.content.ComponentName;
+import android.content.IntentFilter;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.ServiceInfo;
@@ -27,6 +29,9 @@ public class RefreshService extends Service {
     static final long EKRAN_KAPALI_ARALIK = 300000L;
     static final String KANAL = "or_yenileme";
     volatile boolean calisiyor = false;
+    volatile boolean hemen = false;      // ekran açıldı: beklemeden yenile
+    final Object kilit = new Object();
+    BroadcastReceiver ekran;
     Thread is;
 
     public static void baslat(Context c) {
@@ -44,6 +49,20 @@ public class RefreshService extends Service {
         bildirimle();
         if (!calisiyor) {
             calisiyor = true;
+            // Ekran kapalıyken döngü 30 sn uyur; ekran açılınca uykuyu kes, widget'lar hemen yenilensin.
+            ekran = new BroadcastReceiver() {
+                public void onReceive(Context c, Intent i) {
+                    hemen = true;
+                    synchronized (kilit) { kilit.notifyAll(); }
+                }
+            };
+            try {
+                IntentFilter f = new IntentFilter(Intent.ACTION_SCREEN_ON);
+                if (Build.VERSION.SDK_INT >= 33) registerReceiver(ekran, f, Context.RECEIVER_NOT_EXPORTED);
+                else registerReceiver(ekran, f);
+            } catch (Throwable t) {
+                ekran = null;
+            }
             is = new Thread(new Runnable() {
                 public void run() {
                     long sonHermes = 0, sonLimit = 0, sonUyari = 0;
@@ -52,6 +71,7 @@ public class RefreshService extends Service {
                         try {
                             Context c = RefreshService.this;
                             long simdi = System.currentTimeMillis();
+                            if (hemen) { hemen = false; sonHermes = 0; sonLimit = 0; }
                             if (Uyari.sessizMi(c)) {
                                 bekle = 300000L;
                             } else {
@@ -71,10 +91,11 @@ public class RefreshService extends Service {
                                 if (hv != null && simdi - sonUyari >= (ekranAcik ? UYARI_ARALIK : EKRAN_KAPALI_ARALIK) - 500) {
                                     sonUyari = simdi;
                                     Uyari.kontrol(c, hv);
+                                    Uyari.sunucuKontrol(c, hv.sv);
                                 }
                                 bekle = ekranAcik ? 2000L : 30000L;   // dongu uyanma araligi; asil sikligi sayaclar belirler
                             }
-                            Thread.sleep(bekle);
+                            synchronized (kilit) { if (!hemen) kilit.wait(bekle); }
                         } catch (InterruptedException e) {
                             return;
                         } catch (Throwable t) {
@@ -123,7 +144,8 @@ public class RefreshService extends Service {
         Uyari.claudeKontrol(c, kv);
 
         int[] nids = m.getAppWidgetIds(new ComponentName(c, NextcloudWidget.class));
-        if (nids.length > 0) NextcloudWidget.guncelle(c, m, nids);
+        // shortcut: hermesserver uyarıları yalnız Nextcloud widget'ı ekliyken çalışır; widget'sız uyarı istenirse burada her zaman çek
+        if (nids.length > 0) Uyari.sunucuKontrol(c, NextcloudWidget.guncelle(c, m, nids));
         DurumWidget.guncelle(c, m);
     }
 
@@ -145,6 +167,7 @@ public class RefreshService extends Service {
     @Override
     public void onDestroy() {
         calisiyor = false;
+        if (ekran != null) try { unregisterReceiver(ekran); } catch (Throwable t) { }
         if (is != null) is.interrupt();
         super.onDestroy();
     }

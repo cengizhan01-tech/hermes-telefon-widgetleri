@@ -86,7 +86,7 @@
             android:foregroundServiceType="specialUse">
             <property
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-                android:value="Widget verilerini 30 saniyede bir yenilemek" />
+                android:value="Widget verilerini ekran açıkken 10 sn - 1 dk, kapalıyken 5 dk aralıkla yenilemek ve sunucu uyarılarını denetlemek" />
         </service>
     </application>
 </manifest>

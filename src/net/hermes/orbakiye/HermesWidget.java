@@ -22,7 +22,7 @@ public class HermesWidget extends AppWidgetProvider {
     @Override
     public void onUpdate(final Context c, final AppWidgetManager m, final int[] ids) {
         RefreshService.baslat(c);
-        cizVeGuncelle(c, m, ids, goAsync());
+        cizVeGuncelle(c, m, ids, null);   // goAsync yok: ağ işi 10 sn yayın sınırını aşabilir, ön plan servisi süreci canlı tutar
     }
 
     @Override
@@ -36,7 +36,7 @@ public class HermesWidget extends AppWidgetProvider {
             AppWidgetManager m = AppWidgetManager.getInstance(c);
             int[] ids = m.getAppWidgetIds(new ComponentName(c, HermesWidget.class));
             RefreshService.baslat(c);
-            cizVeGuncelle(c, m, ids, goAsync());
+            cizVeGuncelle(c, m, ids, null);   // goAsync yok: ağ işi 10 sn yayın sınırını aşabilir, ön plan servisi süreci canlı tutar
         } else {
             super.onReceive(c, i);
         }
@@ -96,8 +96,10 @@ public class HermesWidget extends AppWidgetProvider {
                 for (int ch : chip) v.setTextViewText(ch, "");
             } else {
                 boolean iyi = "ok".equals(d.genel);
-                v.setTextViewText(R.id.h_overall, (iyi ? "● HER ŞEY YOLUNDA" : "⚠ DİKKAT: " + d.genel.toUpperCase(new Locale("tr"))));
-                v.setTextColor(R.id.h_overall, iyi ? t.tamam : t.dusuk);
+                boolean eski = SunucuVeri.eskiMi(d.zaman, 60000L);   // 10 sn yenileme: 1 dk'dan eski veri yeşil görünmez
+                v.setTextViewText(R.id.h_overall, eski ? "◌ ESKİ VERİ · " + SunucuVeri.once(d.zaman)
+                    : (iyi ? "● HER ŞEY YOLUNDA" : "⚠ DİKKAT: " + d.genel.toUpperCase(new Locale("tr"))));
+                v.setTextColor(R.id.h_overall, eski ? t.guncel : (iyi ? t.tamam : t.dusuk));
                 v.setTextViewText(R.id.h_gateway, "Gateway: " + d.gwDurum + (d.gwMesgul ? " (meşgul)" : " (boşta)") + "  ·  Hermes v" + d.surum
                     + "  ·  mod " + d.gwMod + "\n" + d.oturum + " aktif oturum  ·  " + d.ajan + " aktif ajan  ·  profiller: " + d.profiller);
                 v.setTextViewText(R.id.h_model, "Aktif model: " + d.model + " (" + d.saglayici + ")  ·  bağlam " + HermesApi.tokenYaz(d.ctx)
@@ -178,7 +180,7 @@ public class HermesWidget extends AppWidgetProvider {
             v.setOnClickPendingIntent(R.id.root,
                 PendingIntent.getActivity(c, 15, new Intent(c, TapActivity.class).putExtra("tur", "hermes"), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
             v.setOnClickPendingIntent(R.id.h_refresh,
-                PendingIntent.getBroadcast(c, 11, new Intent(c, HermesWidget.class).setAction(ACTION_REFRESH),
+                PendingIntent.getBroadcast(c, 11, new Intent(c, HermesWidget.class).setAction(ACTION_REFRESH).addFlags(Intent.FLAG_RECEIVER_FOREGROUND),
                     PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
             m.updateAppWidget(id, v);
         }

@@ -21,7 +21,7 @@ public class NextcloudWidget extends AppWidgetProvider {
     @Override
     public void onUpdate(Context c, AppWidgetManager m, int[] ids) {
         RefreshService.baslat(c);
-        cizVeGuncelle(c, m, ids, goAsync());
+        cizVeGuncelle(c, m, ids, null);   // goAsync yok: ağ işi 10 sn yayın sınırını aşabilir, ön plan servisi süreci canlı tutar
     }
 
     @Override
@@ -34,7 +34,7 @@ public class NextcloudWidget extends AppWidgetProvider {
         if (ACTION_REFRESH.equals(i.getAction())) {
             AppWidgetManager m = AppWidgetManager.getInstance(c);
             RefreshService.baslat(c);
-            cizVeGuncelle(c, m, m.getAppWidgetIds(new ComponentName(c, NextcloudWidget.class)), goAsync());
+            cizVeGuncelle(c, m, m.getAppWidgetIds(new ComponentName(c, NextcloudWidget.class)), null);
         } else {
             super.onReceive(c, i);
         }
@@ -55,11 +55,12 @@ public class NextcloudWidget extends AppWidgetProvider {
         }).start();
     }
 
-    /** Veriyi çek, widget'ı çiz (RefreshService de bunu çağırır). */
-    static void guncelle(Context c, AppWidgetManager m, int[] ids) {
+    /** Veriyi çek, widget'ı çiz (RefreshService de bunu çağırır). Taze veriyi uyarı denetimi için döndürür. */
+    static SunucuVeri guncelle(Context c, AppWidgetManager m, int[] ids) {
         SunucuVeri v = SunucuVeri.getir(c.getApplicationContext(), SunucuVeri.ESKI);
         if (v.bes != null && v.bes.ok) son = v;
         gor(c, m, ids, v.bes != null && v.bes.ok ? v : (son != null ? son : v), false);
+        return v;
     }
 
     static void gor(Context c, AppWidgetManager m, int[] ids, SunucuVeri d, boolean yukleniyor) {
@@ -86,8 +87,14 @@ public class NextcloudWidget extends AppWidgetProvider {
             } else {
                 boolean acik = d.cevrimici();
                 boolean sorun = d.bakimSorunlu() || d.yedekSorunlu() || d.konteynerSorunlu() || d.nextcloudSorunlu();
-                v.setTextViewText(R.id.n_overall, !acik ? "⚠ ÇEVRİM DIŞI (" + b.durum + ")" : (sorun ? "⚠ DİKKAT GEREKİYOR" : "● HER ŞEY YOLUNDA"));
-                v.setTextColor(R.id.n_overall, !acik || sorun ? t.dusuk : t.tamam);
+                // 1 dk yenileme: 3 dk'dan eski çekim ya da Beszel kaydı "eski veri" sayılır
+                long yas = b.guncelMs > 0 ? Math.min(d.zaman, b.guncelMs) : d.zaman;
+                boolean eski = SunucuVeri.eskiMi(yas, 180000L);
+                v.setTextViewText(R.id.n_overall, !acik ? "⚠ ÇEVRİM DIŞI (" + b.durum + ")"
+                    : eski ? "◌ ESKİ VERİ · " + SunucuVeri.once(yas)
+                    : sorun ? "⚠ DİKKAT GEREKİYOR"
+                    : d.bakim == null ? "◐ YOLUNDA · bakım verisi yok" : "● HER ŞEY YOLUNDA");
+                v.setTextColor(R.id.n_overall, !acik || sorun ? t.dusuk : (eski ? t.guncel : (d.bakim == null ? t.orta : t.tamam)));
                 v.setTextViewText(R.id.n_donanim, d.donanim());
 
                 v.setTextViewText(R.id.n_cpu_t, String.format(Locale.US, "CPU %.0f%%", Math.max(0, b.cpuY)));
@@ -116,7 +123,7 @@ public class NextcloudWidget extends AppWidgetProvider {
             v.setOnClickPendingIntent(R.id.root, PendingIntent.getActivity(c, 55,
                 new Intent(c, TapActivity.class).putExtra("tur", "nextcloud"), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
             v.setOnClickPendingIntent(R.id.n_refresh, PendingIntent.getBroadcast(c, 51,
-                new Intent(c, NextcloudWidget.class).setAction(ACTION_REFRESH), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
+                new Intent(c, NextcloudWidget.class).setAction(ACTION_REFRESH).addFlags(Intent.FLAG_RECEIVER_FOREGROUND), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
             m.updateAppWidget(id, v);
         }
     }
