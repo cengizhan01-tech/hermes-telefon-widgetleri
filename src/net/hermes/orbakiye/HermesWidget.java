@@ -124,11 +124,12 @@ public class HermesWidget extends AppWidgetProvider {
                 kay.append("\nİşlemci yükü ").append(besOk && b.yuk.length() > 0 ? b.yuk : String.format(Locale.US, "%.2f", d.load));
                 if (besOk && b.ag.length() > 0) kay.append("\nAğ ").append(b.ag);
                 if (besOk && b.diskIo.length() > 0) kay.append("   ·   disk ").append(b.diskIo);
+                if (b != null && !besOk && b.hata != null) kay.append("\n⚠ Beszel: ").append(b.hata);   // ağ/SSD/sıcaklık neden yok, görünsün
                 v.setTextViewText(R.id.h_detay, kay.toString());
 
                 StringBuilder isi = new StringBuilder();
                 if (besOk && b.sicakliklar.length() > 0) isi.append("🌡 ").append(b.sicakliklar);
-                else if (d.sicak >= 0) isi.append("🌡 CPU ").append(Math.round(d.sicak)).append("° (en yüksek ").append(Math.round(d.sicakMax)).append("°) · yonga seti ").append(Math.round(d.sicakChipset)).append("°");
+                else if (d.sicak >= 0) isi.append("🌡 CPU ").append(Math.round(d.sicak)).append("° (en yüksek ").append(Math.round(d.sicakMax)).append("°)").append(d.sicakChipset >= 0 ? " · yonga seti " + Math.round(d.sicakChipset) + "°" : "");   // AMD'de yonga seti sensörü yok (-1)
                 if (d.cekirdekler.length() > 0 && !(besOk && b.sicakliklar.length() > 0)) isi.append("\nÇekirdekler ").append(d.cekirdekler);
                 if (besOk && b.fan.length() > 0) isi.append("\n").append(b.fan);
                 if (besOk && b.pil.length() > 0) isi.append("\nSunucu pili: ").append(b.pil);

@@ -293,9 +293,18 @@ public class BeszelApi {
                 s.hata = "Bu kullanıcıya sistem atanmamış (PocketBase: systems → users alanı)";
                 return s;
             }
-            JSONObject o = sistemBul(it, sistemAdi, ilkiniAl, makineler(t));
+            java.util.Map<String, String> mak = makineler(t);
+            JSONObject o = sistemBul(it, sistemAdi, ilkiniAl, mak);
             if (o == null) {
-                s.hata = "Beszel'de '" + sistemAdi + "' adlı sistem yok (ya da bu kullanıcıya atanmamış)";
+                StringBuilder gor = new StringBuilder();
+                for (int i = 0; i < it.length(); i++) {
+                    JSONObject x = it.optJSONObject(i);
+                    if (x == null) continue;
+                    String h = mak.get(x.optString("id"));
+                    gor.append(gor.length() > 0 ? ", " : "").append("'").append(x.optString("name")).append("'")
+                       .append(h != null && h.length() > 0 ? " (makine " + h + ")" : "");
+                }
+                s.hata = "'" + sistemAdi + "' sistemi bu Beszel kullanıcısına atanmamış. Görünen: " + gor;
                 return s;
             }
             s.sistemId = o.optString("id");
