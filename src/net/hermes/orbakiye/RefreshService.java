@@ -99,7 +99,7 @@ public class RefreshService extends Service {
         return hv;
     }
 
-    /** OpenRouter + ChatGPT kota + Claude limit (5 dk) */
+    /** OpenRouter + ChatGPT kota + Claude limit + Nextcloud Sunucu widget'ı (ekran açıkken 1 dk) */
     void limitler(Context c, AppWidgetManager m) {
         if (Api.getAnahtar(c).length() >= 10) {
             Api.Sonuc s = Api.getir(Api.getAnahtar(c));
@@ -121,6 +121,9 @@ public class RefreshService extends Service {
         int[] kids = m.getAppWidgetIds(new ComponentName(c, ClaudeWidget.class));
         if (kids.length > 0) ClaudeWidget.gor(c, m, kids, kv.var ? kv : (ClaudeWidget.son != null ? ClaudeWidget.son : kv));
         Uyari.claudeKontrol(c, kv);
+
+        int[] nids = m.getAppWidgetIds(new ComponentName(c, NextcloudWidget.class));
+        if (nids.length > 0) NextcloudWidget.guncelle(c, m, nids);
         DurumWidget.guncelle(c, m);
     }
 
@@ -132,7 +135,7 @@ public class RefreshService extends Service {
             nm.createNotificationChannel(ch);
         }
         Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(this, KANAL) : new Notification.Builder(this);
-        b.setContentTitle("Widget'lar canlı").setContentText("Hermes 10 sn · limitler 1 dk · uyarılar açık")
+        b.setContentTitle("Widget'lar canlı").setContentText("Hermes 10 sn · Nextcloud ve limitler 1 dk · uyarılar açık")
             .setSmallIcon(android.R.drawable.stat_notify_sync).setOngoing(true);
         Notification n = b.build();
         if (Build.VERSION.SDK_INT >= 34) startForeground(1, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE);

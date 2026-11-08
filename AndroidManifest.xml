@@ -32,6 +32,7 @@
         <activity android:name=".TapActivity" android:exported="false" android:excludeFromRecents="true"
             android:taskAffinity="" android:theme="@android:style/Theme.Translucent.NoTitleBar" />
         <activity android:name=".DetayActivity" android:exported="false" />
+        <activity android:name=".CanliActivity" android:exported="false" />
         <receiver android:name=".BalanceWidget" android:exported="true">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
@@ -53,12 +54,19 @@
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/codex_widget_info" />
         </receiver>
-        <receiver android:name=".HermesWidget" android:exported="true" android:label="Hermes Sunucu">
+        <receiver android:name=".HermesWidget" android:exported="true" android:label="Hermes Sunucu · hermesyeni">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
                 <action android:name="net.hermes.orbakiye.HERMES_REFRESH" />
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/hermes_widget_info" />
+        </receiver>
+        <receiver android:name=".NextcloudWidget" android:exported="true" android:label="Nextcloud Sunucu · hermesserver">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="net.hermes.orbakiye.NEXTCLOUD_REFRESH" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/nextcloud_widget_info" />
         </receiver>
         <receiver android:name=".DurumWidget" android:exported="true" android:label="Durum Şeridi">
             <intent-filter>

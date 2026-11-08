@@ -75,11 +75,11 @@ public class HermesWidget extends AppWidgetProvider {
         for (int id : ids) {
             RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.hermes_widget);
             v.setInt(R.id.root, "setBackgroundResource", t.bg);
-            v.setTextViewText(R.id.h_title, t.mono ? "▌ HERMES // SUNUCU.DURUMU" : "✦  HERMES SUNUCU");
+            v.setTextViewText(R.id.h_title, t.mono ? "▌ HERMES SUNUCU // hermesyeni" : "✦  HERMES SUNUCU · hermesyeni");
             v.setTextColor(R.id.h_title, t.baslik);
             v.setTextColor(R.id.h_refresh, t.ayar);
-            for (int x : new int[] { R.id.h_gateway, R.id.h_model, R.id.h_detay, R.id.h_isi, R.id.h_ssd, R.id.h_calisma }) v.setTextColor(x, t.aciklama);
-            for (int x : new int[] { R.id.h_sec_isi, R.id.h_sec_ssd, R.id.h_sec_calisma, R.id.h_sec_svc }) v.setTextColor(x, t.baslik);
+            for (int x : new int[] { R.id.h_gateway, R.id.h_model, R.id.h_detay, R.id.h_isi, R.id.h_bakim, R.id.h_ssd, R.id.h_calisma }) v.setTextColor(x, t.aciklama);
+            for (int x : new int[] { R.id.h_sec_isi, R.id.h_sec_bakim, R.id.h_sec_ssd, R.id.h_sec_calisma, R.id.h_sec_svc }) v.setTextColor(x, t.baslik);
             v.setTextColor(R.id.h_updated, t.guncel);
             v.setTextColor(R.id.h_cpu_t, t.chipYazi);
             v.setTextColor(R.id.h_ram_t, t.chipYazi);
@@ -92,7 +92,7 @@ public class HermesWidget extends AppWidgetProvider {
                 v.setTextViewText(R.id.h_overall, d != null && d.hata != null ? "⚠ ÇEVRİM DIŞI" : "…");
                 v.setTextColor(R.id.h_overall, t.dusuk);
                 v.setTextViewText(R.id.h_gateway, d != null && d.hata != null ? d.hata : "Yükleniyor…");
-                for (int x : new int[] { R.id.h_model, R.id.h_detay, R.id.h_isi, R.id.h_ssd, R.id.h_calisma }) v.setTextViewText(x, "");
+                for (int x : new int[] { R.id.h_model, R.id.h_detay, R.id.h_isi, R.id.h_bakim, R.id.h_ssd, R.id.h_calisma }) v.setTextViewText(x, "");
                 for (int ch : chip) v.setTextViewText(ch, "");
             } else {
                 boolean iyi = "ok".equals(d.genel);
@@ -133,6 +133,13 @@ public class HermesWidget extends AppWidgetProvider {
                 v.setTextViewText(R.id.h_isi, isi.toString());
                 v.setTextColor(R.id.h_isi, (besOk && b.pilDikkat) || d.sicak >= 70 ? t.dusuk : (d.sicak >= 55 ? t.orta : t.aciklama));
 
+                SunucuVeri sv = d.sv;
+                if (sv != null) {
+                    String kk = sv.konteynerKisa();
+                    v.setTextViewText(R.id.h_bakim, sv.bakimMetni() + "\n" + sv.yedekMetni() + (kk.length() > 0 ? "\nKonteyner " + kk : ""));
+                    v.setTextColor(R.id.h_bakim, sv.bakimSorunlu() || sv.yedekSorunlu() || sv.konteynerSorunlu() ? t.dusuk : t.aciklama);
+                }
+
                 if (besOk && b.ssd1.length() > 0) {
                     v.setTextViewText(R.id.h_ssd, b.ssd1 + "\n" + b.ssd2 + "\n" + b.ssd3);
                     v.setTextColor(R.id.h_ssd, b.ssdIyi ? t.tamam : t.dusuk);
@@ -166,7 +173,7 @@ public class HermesWidget extends AppWidgetProvider {
                 }
             }
             String zaman = d != null && d.zaman > 0 ? new SimpleDateFormat("HH:mm:ss", new Locale("tr")).format(new Date(d.zaman)) : "-";
-            v.setTextViewText(R.id.h_updated, (yukleniyor ? "↻ yenileniyor…  " : "") + zaman + "  ·  tema: " + t.ad + "  ·  ↻ yenile  ·  dokun: tam sayfa panel");
+            v.setTextViewText(R.id.h_updated, (yukleniyor ? "↻ yenileniyor…  " : "") + zaman + "  ·  tema: " + t.ad + "  ·  ↻ yenile  ·  çift dokun: canlı ekran");
 
             v.setOnClickPendingIntent(R.id.root,
                 PendingIntent.getActivity(c, 15, new Intent(c, TapActivity.class).putExtra("tur", "hermes"), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));

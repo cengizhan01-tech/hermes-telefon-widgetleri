@@ -18,13 +18,15 @@ public class TapActivity extends Activity {
         long simdi = System.currentTimeMillis();
         if (simdi - p.getLong(tur, 0) < CIFT_MS) {
             p.edit().putLong(tur, 0).apply();
-            Intent i = "hermes".equals(tur) ? new Intent(this, HermesActivity.class)
+            Intent i = "hermes".equals(tur) ? new Intent(this, CanliActivity.class).putExtra("sunucu", SunucuVeri.YENI)
+                : "nextcloud".equals(tur) ? new Intent(this, CanliActivity.class).putExtra("sunucu", SunucuVeri.ESKI)
                 : new Intent(this, DetayActivity.class).putExtra("tur", tur);
             startActivity(i);
         } else {
             p.edit().putLong(tur, simdi).apply();
             Intent r;
             if ("hermes".equals(tur)) r = new Intent(this, HermesWidget.class).setAction(HermesWidget.ACTION_REFRESH);
+            else if ("nextcloud".equals(tur)) r = new Intent(this, NextcloudWidget.class).setAction(NextcloudWidget.ACTION_REFRESH);
             else if ("codex".equals(tur)) r = new Intent(this, CodexWidget.class).setAction(CodexWidget.ACTION_REFRESH);
             else if ("claude".equals(tur)) r = new Intent(this, ClaudeWidget.class).setAction(ClaudeWidget.ACTION_REFRESH);
             else r = new Intent(this, BalanceWidget.class).setAction(BalanceWidget.ACTION_REFRESH);

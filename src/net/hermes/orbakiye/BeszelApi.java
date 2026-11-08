@@ -39,6 +39,17 @@ public class BeszelApi {
         double ssdSicak = -1, ssdAsinma = -1;  // uyari motoru icin sayisal degerler
         boolean ssdGecti = true;
         String ssd1 = "", ssd2 = "", ssd3 = "";   // widget için kısa SSD satırları
+        // sistem (Beszel'deki tek bir sunucu)
+        String sistemId = "", sistemAd = "", durum = "", ajanSurum = "";
+        long guncelMs;                       // Beszel kaydının son güncellenme anı
+        double cpuY = -1, ramY = -1, diskY = -1, acikSn;
+        double ramKulGb, ramTopGb, swapKulGb, swapTopGb, diskKulGb, diskTopGb;
+        String hostname = "", cekirdek = "", cpuModel = "", isletim = "", mimari = "";
+        int cekirdekSayi, isParcacik;
+        long bellekBayt;
+        // konteynerler: her satir {ad, durum, saglik, cpu%, bellek MB}
+        java.util.List<String[]> konteynerler = new java.util.ArrayList<String[]>();
+        int konteynerSorun;
     }
 
     static void ayarla(Context c) {
@@ -146,7 +157,73 @@ public class BeszelApi {
         return -1;
     }
 
+    /** PocketBase süzgeci; id yalnız harf/rakam olabilir (süzgece dışarıdan metin sızmasın). */
+    static String suz(String id, String ek) throws Exception {
+        if (!id.matches("[A-Za-z0-9]{1,40}")) throw new Exception("geçersiz sistem kimliği");
+        return java.net.URLEncoder.encode("(system='" + id + "'" + (ek == null ? "" : " && " + ek) + ")", "UTF-8");
+    }
+
+    /** Ada göre sistem kaydı: önce ad, sonra makine adı, sonra adın içinde geçmesi. */
+    static JSONObject sistemBul(JSONArray it, String ad, boolean ilkiniAl) {
+        for (int tur = 0; tur < 3; tur++) {
+            for (int i = 0; i < it.length(); i++) {
+                JSONObject o = it.optJSONObject(i);
+                if (o == null) continue;
+                String n = o.optString("name", "");
+                JSONObject inf = o.optJSONObject("info");
+                String h = inf == null ? "" : inf.optString("h", "");
+                if (tur == 0 && n.equalsIgnoreCase(ad)) return o;
+                if (tur == 1 && h.equalsIgnoreCase(ad)) return o;
+                if (tur == 2 && n.toLowerCase(Locale.US).contains(ad.toLowerCase(Locale.US))) return o;
+            }
+        }
+        return ilkiniAl && it.length() > 0 ? it.optJSONObject(0) : null;
+    }
+
+    static long pbZaman(String s) {
+        try {
+            java.text.SimpleDateFormat f = new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US);
+            f.setTimeZone(java.util.TimeZone.getTimeZone("UTC"));
+            return f.parse(s.replace('T', ' ').substring(0, 19)).getTime();
+        } catch (Exception e) {
+            return 0;
+        }
+    }
+
+    /** Son n dakikalık istatistik (eskiden yeniye), grafik için. Hata olursa boş dizi. */
+    static JSONArray gecmis(String id, int n) {
+        JSONArray sonuc = new JSONArray();
+        try {
+            String t = giris();
+            JSONArray it = new JSONObject(istek("/api/collections/system_stats/records?perPage=" + n + "&sort=-created&filter="
+                + suz(id, "type='1m'"), null, t)).optJSONArray("items");
+            if (it != null) for (int i = it.length() - 1; i >= 0; i--) {
+                JSONObject x = it.optJSONObject(i).optJSONObject("stats");
+                if (x != null) sonuc.put(x);
+            }
+        } catch (Exception e) { }
+        return sonuc;
+    }
+
+    /** Canlı ekran için tek sorgu: {cpu %, ram %, kayıt zamanı ms} ya da null. */
+    static double[] anlik(String ad) {
+        try {
+            JSONArray it = new JSONObject(istek("/api/collections/systems/records?perPage=20", null, giris())).optJSONArray("items");
+            JSONObject o = it == null ? null : sistemBul(it, ad, SunucuVeri.YENI.equals(ad));
+            JSONObject inf = o == null ? null : o.optJSONObject("info");
+            if (inf == null) return null;
+            return new double[] { inf.optDouble("cpu", 0), inf.optDouble("mp", 0), pbZaman(o.optString("updated")) };
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    /** Hermes Sunucu widget'ı: hermesyeni; bu adla sistem yoksa ilk sistem (tek sunuculu kurulumlar için). */
     static Sonuc getir() {
+        return getir(SunucuVeri.YENI, true);
+    }
+
+    static Sonuc getir(String sistemAdi, boolean ilkiniAl) {
         Sonuc s = new Sonuc();
         if (ctx == null || mail().length() < 3 || parola().length() < 3) {
             s.girisYok = true;
@@ -165,11 +242,33 @@ public class BeszelApi {
             return s;
         }
         try {
-            JSONObject sis = new JSONObject(istek("/api/collections/systems/records?perPage=5", null, t));
+            JSONObject sis = new JSONObject(istek("/api/collections/systems/records?perPage=20", null, t));
             JSONArray it = sis.optJSONArray("items");
             if (it == null || it.length() == 0) {
                 s.hata = "Bu kullanıcıya sistem atanmamış (PocketBase: systems → users alanı)";
                 return s;
+            }
+            JSONObject o = sistemBul(it, sistemAdi, ilkiniAl);
+            if (o == null) {
+                s.hata = "Beszel'de '" + sistemAdi + "' adlı sistem yok (ya da bu kullanıcıya atanmamış)";
+                return s;
+            }
+            s.sistemId = o.optString("id");
+            s.sistemAd = o.optString("name");
+            s.durum = o.optString("status");
+            s.guncelMs = pbZaman(o.optString("updated"));
+            JSONObject inf = o.optJSONObject("info");
+            if (inf != null) {
+                s.cpuY = inf.optDouble("cpu", -1);
+                s.ramY = inf.optDouble("mp", -1);
+                s.diskY = inf.optDouble("dp", -1);
+                s.acikSn = inf.optDouble("u", 0);
+                s.ajanSurum = inf.optString("v", "");
+                s.hostname = inf.optString("h", "");
+                s.cekirdek = inf.optString("k", "");
+                s.cpuModel = inf.optString("m", "");
+                s.cekirdekSayi = inf.optInt("c", 0);
+                s.isParcacik = inf.optInt("t", 0);
             }
             s.ok = true;
         } catch (Exception e) {
@@ -177,11 +276,49 @@ public class BeszelApi {
             return s;
         }
         try {
-            JSONObject st = new JSONObject(istek("/api/collections/system_stats/records?perPage=1&sort=-created&filter=(type%3D'1m')", null, t));
+            // Beszel 0.12+ donanım/yazılım ayrıntısı; eski sürümde koleksiyon yoksa sessiz geçer
+            JSONArray it = new JSONObject(istek("/api/collections/system_details/records?perPage=1&filter=" + suz(s.sistemId, null), null, t)).optJSONArray("items");
+            if (it != null && it.length() > 0) {
+                JSONObject d = it.getJSONObject(0);
+                if (d.optString("hostname").length() > 0) s.hostname = d.optString("hostname");
+                if (d.optString("kernel").length() > 0) s.cekirdek = d.optString("kernel");
+                if (d.optString("cpu").length() > 0) s.cpuModel = d.optString("cpu");
+                if (d.optInt("cores") > 0) s.cekirdekSayi = d.optInt("cores");
+                if (d.optInt("threads") > 0) s.isParcacik = d.optInt("threads");
+                s.isletim = d.optString("os_name", "");
+                s.mimari = d.optString("arch", "");
+                s.bellekBayt = d.optLong("memory", 0);
+            }
+        } catch (Exception e) { }
+        try {
+            JSONArray it = new JSONObject(istek("/api/collections/containers/records?perPage=50&sort=name&filter=" + suz(s.sistemId, null), null, t)).optJSONArray("items");
+            if (it != null) for (int i = 0; i < it.length(); i++) {
+                JSONObject k = it.getJSONObject(i);
+                String durum = k.optString("status", "");
+                Object hs = k.opt("health");
+                // shortcut: Beszel sağlık kodu 0 yok, 1 başlıyor, 2 sağlıklı, 3 sağlıksız varsayıldı; metin gelirse aynen alınır
+                String saglik = hs instanceof Number ? new String[] { "", "başlıyor", "sağlıklı", "SAĞLIKSIZ" }[Math.max(0, Math.min(3, ((Number) hs).intValue()))]
+                    : (hs == null ? "" : hs.toString());
+                boolean sorun = saglik.equalsIgnoreCase("SAĞLIKSIZ") || saglik.equalsIgnoreCase("unhealthy")
+                    || durum.toLowerCase(Locale.US).contains("exited") || durum.toLowerCase(Locale.US).contains("restarting");
+                if (sorun) s.konteynerSorun++;
+                s.konteynerler.add(new String[] { k.optString("name"), durum, saglik,
+                    String.format(Locale.US, "%.1f", k.optDouble("cpu", 0)), String.format(Locale.US, "%.0f", k.optDouble("memory", 0)), sorun ? "1" : "0" });
+            }
+        } catch (Exception e) { }
+        try {
+            JSONObject st = new JSONObject(istek("/api/collections/system_stats/records?perPage=1&sort=-created&filter=" + suz(s.sistemId, "type='1m'"), null, t));
             JSONArray it = st.optJSONArray("items");
             if (it != null && it.length() > 0) {
                 JSONObject x = it.getJSONObject(0).optJSONObject("stats");
                 if (x != null) {
+                    // bellek/disk GB (m toplam, mu kullanilan, s/su swap, d/du disk)
+                    s.ramTopGb = x.optDouble("m", 0);
+                    s.ramKulGb = x.optDouble("mu", 0);
+                    s.swapTopGb = x.optDouble("s", 0);
+                    s.swapKulGb = x.optDouble("su", 0);
+                    s.diskTopGb = x.optDouble("d", 0);
+                    s.diskKulGb = x.optDouble("du", 0);
                     // genel ag (bayt/sn): b = [giden, gelen]
                     JSONArray b = x.optJSONArray("b");
                     if (b != null && b.length() >= 2) s.ag = "↑ " + hizB(b.optDouble(0)) + "   ↓ " + hizB(b.optDouble(1));
@@ -247,7 +384,7 @@ public class BeszelApi {
             s.ag = "";
         }
         try {
-            JSONObject sm = new JSONObject(istek("/api/collections/smart_devices/records?perPage=5", null, t));
+            JSONObject sm = new JSONObject(istek("/api/collections/smart_devices/records?perPage=5&filter=" + suz(s.sistemId, null), null, t));
             JSONArray it = sm.optJSONArray("items");
             if (it != null && it.length() > 0) {
                 StringBuilder kisa = new StringBuilder();

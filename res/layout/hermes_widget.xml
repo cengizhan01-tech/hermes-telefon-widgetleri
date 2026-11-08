@@ -82,6 +82,11 @@
     <TextView android:id="@+id/h_isi" android:layout_width="match_parent" android:layout_height="wrap_content"
         android:text="" android:textColor="#E0E7FF" android:textSize="14sp" />
 
+    <TextView android:id="@+id/h_sec_bakim" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="9dp" android:text="BAKIM, YEDEK VE KONTEYNER" android:textColor="#C4B5FD" android:textSize="14sp" android:textStyle="bold" android:letterSpacing="0.12" />
+    <TextView android:id="@+id/h_bakim" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="" android:textColor="#E0E7FF" android:textSize="14sp" />
+
     <TextView android:id="@+id/h_sec_ssd" android:visibility="gone" android:layout_width="match_parent" android:layout_height="wrap_content"
         android:layout_marginTop="9dp" android:text="SSD SAĞLIĞI" android:textColor="#C4B5FD" android:textSize="14sp" android:textStyle="bold" android:letterSpacing="0.12" />
     <TextView android:id="@+id/h_ssd" android:visibility="gone" android:layout_width="match_parent" android:layout_height="wrap_content"

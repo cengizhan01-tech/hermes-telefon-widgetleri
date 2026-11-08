@@ -32,7 +32,6 @@ public class HermesApi {
         { "Backrest", "9898", "Backrest" },
         { "changedetection.io", "5000", "Change" },
         { "Paperless-ngx", "8000", "Paperless" },
-        { "Activepieces", "8080", "Pieces" },
         { "Stirling-PDF", "8081", "Stirling" },
         { "Homepage", "3000", "Homepage" }
     };
@@ -66,6 +65,7 @@ public class HermesApi {
         List<Svc> servisler = new ArrayList<Svc>();
         long zaman;
         BeszelApi.Sonuc bes;
+        SunucuVeri sv;   // bes + hermesyeni-bakim.json (bakım, yedek, konteyner metinleri)
     }
 
     static String get(String url, int ms) throws Exception {
@@ -228,6 +228,11 @@ public class HermesApi {
         } catch (Exception e) { }
         BeszelApi.ayarla(ctx);
         v.bes = BeszelApi.getir();
+        v.sv = new SunucuVeri();
+        v.sv.ad = SunucuVeri.YENI;
+        v.sv.bes = v.bes;
+        v.sv.bakim = SunucuVeri.bakim(SunucuVeri.YENI);
+        v.sv.zaman = v.zaman;
         return v;
     }
 
