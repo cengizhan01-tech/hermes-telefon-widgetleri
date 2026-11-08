@@ -17,8 +17,6 @@
 
     <TextView android:id="@+id/n_overall" android:layout_width="match_parent" android:layout_height="wrap_content"
         android:text="…" android:textColor="#34D399" android:textSize="26sp" android:textStyle="bold" />
-    <TextView android:id="@+id/n_donanim" android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:text="" android:textColor="#E0E7FF" android:textSize="14sp" />
 
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:orientation="horizontal">
         <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
@@ -44,8 +42,7 @@
         </LinearLayout>
     </LinearLayout>
 
-    <TextView android:id="@+id/n_detay" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp"
-        android:text="" android:textColor="#E0E7FF" android:textSize="14sp" />
+    <!-- Sıra önceliğe göre: yarım boy widget'ta alttaki ayrıntı kesilir, özet görünür kalır. -->
     <TextView android:id="@+id/n_sec_nc" android:layout_width="match_parent" android:layout_height="wrap_content"
         android:layout_marginTop="9dp" android:text="NEXTCLOUD" android:textColor="#C4B5FD" android:textSize="14sp" android:textStyle="bold" android:letterSpacing="0.12" />
     <TextView android:id="@+id/n_nc" android:layout_width="match_parent" android:layout_height="wrap_content"
@@ -57,6 +54,10 @@
     <TextView android:id="@+id/n_sec_kont" android:layout_width="match_parent" android:layout_height="wrap_content"
         android:layout_marginTop="9dp" android:text="KONTEYNERLER" android:textColor="#C4B5FD" android:textSize="14sp" android:textStyle="bold" android:letterSpacing="0.12" />
     <TextView android:id="@+id/n_kont" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="" android:textColor="#E0E7FF" android:textSize="14sp" />
+    <TextView android:id="@+id/n_detay" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="9dp"
+        android:text="" android:textColor="#E0E7FF" android:textSize="14sp" />
+    <TextView android:id="@+id/n_donanim" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp"
         android:text="" android:textColor="#E0E7FF" android:textSize="14sp" />
 
     <TextView android:id="@+id/n_updated" android:layout_width="match_parent" android:layout_height="wrap_content"
