@@ -173,9 +173,13 @@ public class MainActivity extends Activity {
                 new Thread(new Runnable() {
                     public void run() {
                         final BeszelApi.Sonuc b = BeszelApi.getir();
+                        final BeszelApi.Sonuc e = BeszelApi.getir(SunucuVeri.ESKI, false);
                         runOnUiThread(new Runnable() {
                             public void run() {
-                                if (b.ok) sonuc.setText("Beszel tamam ✓\n" + b.ag + "\n" + b.diskIo + "\n" + b.smart);
+                                // hangi Beszel kaydının hangi widget'a gittiği görünsün (yanlış makine hemen fark edilir)
+                                if (b.ok) sonuc.setText("Beszel tamam ✓\n" + SunucuVeri.YENI + " → kayıt '" + b.sistemAd + "', makine " + b.hostname
+                                    + "\n" + SunucuVeri.ESKI + " → " + (e.ok ? "kayıt '" + e.sistemAd + "', makine " + e.hostname : e.hata)
+                                    + "\n" + b.ag + "\n" + b.diskIo + "\n" + b.smart);
                                 else sonuc.setText("Beszel: " + (b.hata != null ? b.hata : "giriş bilgisi eksik"));
                                 widgetYenile();
                                 sendBroadcast(new Intent(MainActivity.this, HermesWidget.class).setAction(HermesWidget.ACTION_REFRESH));

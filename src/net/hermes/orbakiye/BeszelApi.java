@@ -136,6 +136,8 @@ public class BeszelApi {
         if (ad.startsWith("nvme")) return "SSD";
         if (ad.startsWith("acpitz")) return "anakart";
         if (ad.startsWith("pch")) return "yonga seti";
+        if (ad.startsWith("k10temp")) return ("CPU " + ad.substring(7).replace('_', ' ')).trim();   // AMD Ryzen (hermesyeni)
+        if (ad.startsWith("amdgpu")) return "GPU";
         return ad;
     }
 
@@ -163,21 +165,63 @@ public class BeszelApi {
         return java.net.URLEncoder.encode("(system='" + id + "'" + (ek == null ? "" : " && " + ek) + ")", "UTF-8");
     }
 
-    /** Ada göre sistem kaydı: önce ad, sonra makine adı, sonra adın içinde geçmesi. */
-    static JSONObject sistemBul(JSONArray it, String ad, boolean ilkiniAl) {
+    static volatile java.util.Map<String, String> makineler = new java.util.HashMap<String, String>();
+    static volatile long makineZaman;
+
+    /** Sistem kimliği → ajanın bildirdiği makine adı (system_details.hostname). 10 dk önbellek; eski Beszel'de boş kalır. */
+    static java.util.Map<String, String> makineler(String t) {
+        if (System.currentTimeMillis() - makineZaman < 600000L) return makineler;
+        java.util.Map<String, String> m = new java.util.HashMap<String, String>();
+        try {
+            JSONArray d = new JSONObject(istek("/api/collections/system_details/records?perPage=50", null, t)).optJSONArray("items");
+            if (d != null) for (int i = 0; i < d.length(); i++) {
+                JSONObject x = d.optJSONObject(i);
+                if (x != null) m.put(x.optString("system"), x.optString("hostname", ""));
+            }
+        } catch (Exception e) { }
+        makineler = m;
+        makineZaman = System.currentTimeMillis();
+        return m;
+    }
+
+    /** Kaydın makine adı; yalnız bilinen iki sunucudan biriyse güvenilir (Docker ajanı konteyner kimliği bildirebilir), değilse "". */
+    static String makine(JSONObject o, java.util.Map<String, String> mak) {
+        String h = mak.get(o.optString("id"));
+        if (h == null || h.length() == 0) {
+            JSONObject inf = o.optJSONObject("info");
+            h = inf == null ? "" : inf.optString("h", "");
+        }
+        return h.equalsIgnoreCase(SunucuVeri.YENI) || h.equalsIgnoreCase(SunucuVeri.ESKI) ? h : "";
+    }
+
+    /** tur 0: makine adı eşit; 1: makine adı bilinmiyor ve kayıt adı eşit; 2: makine adı bilinmiyor ve kayıt adında geçiyor */
+    static boolean uyar(JSONObject o, String ad, java.util.Map<String, String> mak, int tur) {
+        String h = makine(o, mak);
+        String n = o.optString("name", "");
+        if (tur == 0) return h.equalsIgnoreCase(ad);
+        if (h.length() > 0) return false;   // makine adı biliniyorsa kayıt adı yanıltamaz (taşınan hub'da eski ad kalabilir)
+        if (tur == 1) return n.equalsIgnoreCase(ad);
+        return n.toLowerCase(Locale.US).contains(ad.toLowerCase(Locale.US));
+    }
+
+    /**
+     * Sunucuya ait Beszel kaydı. Önce ajanın bildirdiği makine adı, sonra kayıt adı.
+     * ilkiniAl: eşleşme yoksa öbür sunucuya AİT OLMAYAN ilk kayıt (tek sunuculu kurulumlar için).
+     */
+    static JSONObject sistemBul(JSONArray it, String ad, boolean ilkiniAl, java.util.Map<String, String> mak) {
         for (int tur = 0; tur < 3; tur++) {
             for (int i = 0; i < it.length(); i++) {
                 JSONObject o = it.optJSONObject(i);
-                if (o == null) continue;
-                String n = o.optString("name", "");
-                JSONObject inf = o.optJSONObject("info");
-                String h = inf == null ? "" : inf.optString("h", "");
-                if (tur == 0 && n.equalsIgnoreCase(ad)) return o;
-                if (tur == 1 && h.equalsIgnoreCase(ad)) return o;
-                if (tur == 2 && n.toLowerCase(Locale.US).contains(ad.toLowerCase(Locale.US))) return o;
+                if (o != null && uyar(o, ad, mak, tur)) return o;
             }
         }
-        return ilkiniAl && it.length() > 0 ? it.optJSONObject(0) : null;
+        if (!ilkiniAl) return null;
+        String diger = SunucuVeri.YENI.equalsIgnoreCase(ad) ? SunucuVeri.ESKI : SunucuVeri.YENI;
+        for (int i = 0; i < it.length(); i++) {
+            JSONObject o = it.optJSONObject(i);
+            if (o != null && !uyar(o, diger, mak, 0) && !uyar(o, diger, mak, 1) && !uyar(o, diger, mak, 2)) return o;
+        }
+        return null;
     }
 
     static long pbZaman(String s) {
@@ -208,8 +252,9 @@ public class BeszelApi {
     /** Canlı ekran için tek sorgu: {cpu %, ram %, kayıt zamanı ms} ya da null. */
     static double[] anlik(String ad) {
         try {
-            JSONArray it = new JSONObject(istek("/api/collections/systems/records?perPage=20", null, giris())).optJSONArray("items");
-            JSONObject o = it == null ? null : sistemBul(it, ad, SunucuVeri.YENI.equals(ad));
+            String t = giris();
+            JSONArray it = new JSONObject(istek("/api/collections/systems/records?perPage=20", null, t)).optJSONArray("items");
+            JSONObject o = it == null ? null : sistemBul(it, ad, SunucuVeri.YENI.equals(ad), makineler(t));
             JSONObject inf = o == null ? null : o.optJSONObject("info");
             if (inf == null) return null;
             return new double[] { inf.optDouble("cpu", 0), inf.optDouble("mp", 0), pbZaman(o.optString("updated")) };
@@ -248,7 +293,7 @@ public class BeszelApi {
                 s.hata = "Bu kullanıcıya sistem atanmamış (PocketBase: systems → users alanı)";
                 return s;
             }
-            JSONObject o = sistemBul(it, sistemAdi, ilkiniAl);
+            JSONObject o = sistemBul(it, sistemAdi, ilkiniAl, makineler(t));
             if (o == null) {
                 s.hata = "Beszel'de '" + sistemAdi + "' adlı sistem yok (ya da bu kullanıcıya atanmamış)";
                 return s;
