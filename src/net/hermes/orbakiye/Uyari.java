@@ -190,12 +190,15 @@ public class Uyari {
         degerlendir(c, a + "_cevrim", !d.cevrimici(), 2, a + " çevrim dışı",
             "Beszel " + a + " için durum: " + d.bes.durum + ". Sunucu kapalı ya da Beszel ajanı durmuş olabilir.");
         if (!d.cevrimici()) return;
-        degerlendir(c, a + "_kont", d.konteynerSorunlu(), 2, a + ": konteyner sorunu", d.konteynerKisa());
-        if (d.bakim == null || d.bakimEski().length() > 0) return;
-        degerlendir(c, a + "_yedek", d.yedekSorunlu(), 1, a + ": yedek sorunu", d.yedekMetni());
+        Boolean konteynerAlarmi = d.konteynerAlarmi();
+        if (konteynerAlarmi != null)
+            degerlendir(c, a + "_kont", konteynerAlarmi, 2, a + ": konteyner sorunu", d.konteynerKisa());
+        if (!d.bakimGecerli()) return;
+        if (d.yedekBiliniyor())
+            degerlendir(c, a + "_yedek", d.yedekSorunlu(), 1, a + ": yedek sorunu", d.yedekMetni());
         org.json.JSONObject k = d.bakim.optJSONObject("bakim");
         org.json.JSONArray bas = k == null ? null : k.optJSONArray("basarisiz_birim");
-        degerlendir(c, a + "_birim", bas != null && bas.length() > 0, 2, a + ": başarısız systemd birimi",
+        if (bas != null) degerlendir(c, a + "_birim", bas.length() > 0, 2, a + ": başarısız systemd birimi",
             "Başarısız birim: " + SunucuVeri.liste(bas));
         if (d.bakim.has("nextcloud")) degerlendir(c, a + "_nc", d.nextcloudSorunlu(), 2, "Nextcloud dikkat istiyor", d.nextcloudMetni());
     }

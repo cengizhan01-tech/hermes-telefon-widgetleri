@@ -44,7 +44,59 @@ class SunucuVeri {
 
     /** Bayat veri asla yeşil görünmesin: zaman damgası sınırdan eskiyse true. */
     static boolean eskiMi(long ms, long sinirMs) {
-        return ms > 0 && System.currentTimeMillis() - ms > sinirMs;
+        long yas = System.currentTimeMillis() - ms;
+        return ms <= 0 || yas < -60000L || yas > sinirMs;
+    }
+
+    /** Boş metin: ölçüm kullanılabilir; diğer sonuçlar grafiğe eklenmez. */
+    static String canliDurumu(double[] a, long sinirMs) {
+        if (a == null || a.length < 4) return "⚠ Veri alınamadı";
+        if (a[3] != 1) return "⚠ ÇEVRİM DIŞI";
+        if (eskiMi((long) a[2], sinirMs)) return "◌ ESKİ VERİ";
+        if (Double.isNaN(a[0]) || Double.isNaN(a[1]) || a[0] < 0 || a[0] > 100 || a[1] < 0 || a[1] > 100)
+            return "⚠ Geçersiz ölçüm";
+        return "";
+    }
+
+    boolean bakimGecerli() {
+        return bakim != null && bakimEski().length() == 0;
+    }
+
+    boolean bakimBiliniyor() {
+        JSONObject k = bakim == null ? null : bakim.optJSONObject("bakim");
+        return k != null && k.optInt("apt", -1) >= 0 && k.optInt("guvenlik", -1) >= 0
+            && k.opt("yeniden_baslat") instanceof Boolean && k.optJSONArray("basarisiz_birim") != null;
+    }
+
+    boolean yedekBiliniyor() {
+        JSONObject y = bakim == null ? null : bakim.optJSONObject("yedek");
+        return y != null && y.optLong("son", 0) > 0
+            && ("basarili".equals(y.optString("sonuc")) || "hata".equals(y.optString("sonuc")));
+    }
+
+    boolean konteynerBiliniyor() {
+        JSONObject k = bakim == null ? null : bakim.optJSONObject("konteyner");
+        return k != null && k.optInt("beklenen", -1) >= 0 && k.optInt("calisan", -1) >= 0
+            && k.optJSONArray("durmus") != null;
+    }
+
+    /** Bilinmeyen bakım durumu, önceki alarmı yanlışlıkla 'düzeldi' yapmasın. */
+    Boolean konteynerAlarmi() {
+        if (bes != null && bes.konteynerSorun > 0) return Boolean.TRUE;
+        if (bakimGecerli() && konteynerSorunlu()) return Boolean.TRUE;
+        if (!bakimGecerli() || !konteynerBiliniyor() || bes == null || !bes.konteynerOk) return null;
+        return Boolean.FALSE;
+    }
+
+    String genelBaslik(String genel, long cekim) {
+        if (eskiMi(cekim, 60000L)) return "◌ ESKİ VERİ · " + once(cekim);
+        if (!"ok".equals(genel)) return "⚠ DİKKAT: " + genel.toUpperCase(new Locale("tr"));
+        if ((bes != null && bes.ok && !cevrimici()) || bakimSorunlu() || yedekSorunlu() || konteynerSorunlu())
+            return "⚠ DİKKAT GEREKİYOR";
+        if (bes == null || !bes.ok || eskiMi(bes.guncelMs, 180000L) || !bakimGecerli()
+                || !bes.konteynerOk || !bakimBiliniyor() || !yedekBiliniyor()
+                || !konteynerBiliniyor()) return "◐ EKSİK VEYA ESKİ VERİ";
+        return "● HER ŞEY YOLUNDA";
     }
 
     // ---------- metin yardımcıları ----------
@@ -147,12 +199,15 @@ class SunucuVeri {
     String bakimEski() {
         if (bakim == null) return "";
         long g = bakim.optLong("guncellendi", 0) * 1000;
-        if (g > 0 && System.currentTimeMillis() - g > 900000L) return "⚠ Bakım verisi eski (" + once(g) + ")";
+        if (bakim.optBoolean("ornek", false)) return "⚠ Örnek veri; gerçek durum değil";
+        if (g <= 0 || g - System.currentTimeMillis() > 60000L) return "⚠ Bakım zamanı eksik veya geçersiz";
+        if (eskiMi(g, 900000L)) return "⚠ Bakım verisi eski (" + once(g) + ")";
         String h = bakim.optString("hata", "");
         return h.length() > 0 ? "⚠ " + h : "";
     }
 
     boolean bakimSorunlu() {
+        if (bakim != null && bakimEski().length() > 0) return true;
         JSONObject k = bakim == null ? null : bakim.optJSONObject("bakim");
         if (k == null) return false;
         JSONArray bas = k.optJSONArray("basarisiz_birim");
@@ -200,16 +255,17 @@ class SunucuVeri {
         if (bes == null) return "";
         StringBuilder sb = new StringBuilder();
         for (String[] x : bes.konteynerler) sb.append(sb.length() > 0 ? " · " : "").append("1".equals(x[5]) ? "⚠" : "✓").append(x[0]);
-        JSONObject k = bakim == null ? null : bakim.optJSONObject("konteyner");
+        JSONObject k = !bakimGecerli() ? null : bakim.optJSONObject("konteyner");
         String dur = k == null ? "" : liste(k.optJSONArray("durmus"));
         if (dur.length() > 0) sb.append(sb.length() > 0 ? " · " : "").append("⚠ durmuş: ").append(dur);
         return sb.toString();
     }
 
     boolean konteynerSorunlu() {
-        JSONObject k = bakim == null ? null : bakim.optJSONObject("konteyner");
+        JSONObject k = !bakimGecerli() ? null : bakim.optJSONObject("konteyner");
         JSONArray d = k == null ? null : k.optJSONArray("durmus");
-        return (bes != null && bes.konteynerSorun > 0) || (d != null && d.length() > 0);
+        return (bes != null && bes.konteynerSorun > 0) || (d != null && d.length() > 0)
+            || (k != null && k.optInt("beklenen", -1) > k.optInt("calisan", -1) && k.optInt("calisan", -1) >= 0);
     }
 
     /** Nextcloud: sürüm, depolama, kullanıcı/etkinlik, cron ve veritabanı yedeği */

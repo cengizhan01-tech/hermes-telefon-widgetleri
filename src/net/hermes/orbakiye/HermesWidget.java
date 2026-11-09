@@ -95,11 +95,10 @@ public class HermesWidget extends AppWidgetProvider {
                 for (int x : new int[] { R.id.h_model, R.id.h_detay, R.id.h_isi, R.id.h_bakim, R.id.h_ssd, R.id.h_calisma }) v.setTextViewText(x, "");
                 for (int ch : chip) v.setTextViewText(ch, "");
             } else {
-                boolean iyi = "ok".equals(d.genel);
-                boolean eski = SunucuVeri.eskiMi(d.zaman, 60000L);   // 10 sn yenileme: 1 dk'dan eski veri yeşil görünmez
-                v.setTextViewText(R.id.h_overall, eski ? "◌ ESKİ VERİ · " + SunucuVeri.once(d.zaman)
-                    : (iyi ? "● HER ŞEY YOLUNDA" : "⚠ DİKKAT: " + d.genel.toUpperCase(new Locale("tr"))));
-                v.setTextColor(R.id.h_overall, eski ? t.guncel : (iyi ? t.tamam : t.dusuk));
+                String baslik = (d.sv != null ? d.sv : new SunucuVeri()).genelBaslik(d.genel, d.zaman);
+                v.setTextViewText(R.id.h_overall, baslik);
+                v.setTextColor(R.id.h_overall, baslik.startsWith("●") ? t.tamam
+                    : baslik.startsWith("⚠") ? t.dusuk : baslik.startsWith("◌") ? t.guncel : t.orta);
                 v.setTextViewText(R.id.h_gateway, "Gateway: " + d.gwDurum + (d.gwMesgul ? " (meşgul)" : " (boşta)") + "  ·  Hermes v" + d.surum
                     + "  ·  mod " + d.gwMod + "\n" + d.oturum + " aktif oturum  ·  " + d.ajan + " aktif ajan  ·  profiller: " + d.profiller);
                 v.setTextViewText(R.id.h_model, "Aktif model: " + d.model + " (" + d.saglayici + ")  ·  bağlam " + HermesApi.tokenYaz(d.ctx)

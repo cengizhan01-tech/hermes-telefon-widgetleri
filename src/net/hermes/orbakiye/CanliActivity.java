@@ -32,14 +32,17 @@ import java.util.Locale;
  */
 public class CanliActivity extends Activity {
     static final long CANLI_MS = 3000L, TAM_MS = 60000L;
-    static final int CANLI_NOKTA = 100;   // 100 x 3 sn = 5 dk
+    static final int CANLI_NOKTA = 100;
 
     String sunucu;
     Tema t;
     Handler h = new Handler(Looper.getMainLooper());
     volatile boolean gorunur;
+    boolean sorguSuruyor;  // Yalnız ana iş parçacığı değiştirir.
+    int oturum;
     long sonTam;
     final List<float[]> canli = new ArrayList<float[]>();   // {cpu, ram}
+    final List<Long> canliZaman = new ArrayList<Long>();
 
     TextView deger, durum, donanim, kaynak, isi, nc, bakim, yedek, kont, ssd;
     Grafik gCanli, gSaat, gAg;
@@ -108,6 +111,9 @@ public class CanliActivity extends Activity {
     protected void onResume() {
         super.onResume();
         gorunur = true;
+        oturum++;
+        canli.clear();
+        canliZaman.clear();
         sonTam = 0;
         dongu();
     }
@@ -115,37 +121,53 @@ public class CanliActivity extends Activity {
     @Override
     protected void onPause() {
         gorunur = false;
+        oturum++;
         h.removeCallbacksAndMessages(null);
         super.onPause();
     }
 
     void dongu() {
-        if (!gorunur) return;
+        if (!gorunur || sorguSuruyor) return;
+        sorguSuruyor = true;
+        final int baslangicOturumu = oturum;
         final boolean tam = System.currentTimeMillis() - sonTam >= TAM_MS;
         if (tam) sonTam = System.currentTimeMillis();
         final Context c = getApplicationContext();
         new Thread(new Runnable() {
             public void run() {
-                final double[] a = anlik(c);
-                final SunucuVeri v = tam ? SunucuVeri.getir(c, sunucu) : null;
-                final JSONArray gec = v != null && v.bes != null && v.bes.ok ? BeszelApi.gecmis(v.bes.sistemId, 60) : null;
+                double[] olcum = null;
+                SunucuVeri veri = null;
+                JSONArray gecmis = null;
+                try {
+                    // Tam sorgu uzun sürerse anlık ölçüm çizilmeden önce eskimesin.
+                    veri = tam ? SunucuVeri.getir(c, sunucu) : null;
+                    gecmis = veri != null && veri.bes != null && veri.bes.ok ? BeszelApi.gecmis(veri.bes.sistemId, 60) : null;
+                    olcum = anlik(c);
+                } catch (Exception e) {
+                    // Başarısız ölçüm 'veri alınamadı' olarak çizilir; döngü durmaz.
+                }
+                final double[] a = olcum;
+                final SunucuVeri v = veri;
+                final JSONArray gec = gecmis;
                 runOnUiThread(new Runnable() {
                     public void run() {
+                        sorguSuruyor = false;
                         if (!gorunur) return;
-                        canliCiz(a);
-                        if (v != null) tamCiz(v, gec);
+                        if (baslangicOturumu == oturum) {
+                            canliCiz(a);
+                            if (v != null) tamCiz(v, gec);
+                        }
+                        // Önceki istek bitti; sonraki tur artık başlayabilir.
+                        h.postDelayed(new Runnable() {
+                            public void run() { dongu(); }
+                        }, CANLI_MS);
                     }
                 });
             }
         }).start();
-        h.postDelayed(new Runnable() {
-            public void run() {
-                dongu();
-            }
-        }, CANLI_MS);
     }
 
-    /** {cpu, ram, kaynak zamanı ms} */
+    /** {cpu, ram, kaynak zamanı ms, çevrimiçi=1} */
     double[] anlik(Context c) {
         if (!Sunucu.var()) return null;
         if (SunucuVeri.YENI.equals(sunucu)) {
@@ -153,8 +175,8 @@ public class CanliActivity extends Activity {
                 JSONObject cpu = new JSONObject(HermesApi.get(HermesApi.hp() + "/api/widgets/resources?type=cpu", 2500)).getJSONObject("cpu");
                 JSONObject m = new JSONObject(HermesApi.get(HermesApi.hp() + "/api/widgets/resources?type=memory", 2500)).getJSONObject("memory");
                 double top = m.optDouble("total", 0);
-                double ram = top > 0 ? (top - m.optDouble("available", 0)) * 100 / top : 0;
-                return new double[] { cpu.optDouble("usage", 0), ram, System.currentTimeMillis() };
+                double ram = top > 0 && m.has("available") ? (top - m.optDouble("available", 0)) * 100 / top : -1;
+                return new double[] { cpu.optDouble("usage", -1), ram, System.currentTimeMillis(), 1 };
             } catch (Exception e) {
                 return null;
             }
@@ -165,17 +187,26 @@ public class CanliActivity extends Activity {
 
     void canliCiz(double[] a) {
         String z = new SimpleDateFormat("HH:mm:ss", new Locale("tr")).format(new Date());
-        if (a == null) {
-            deger.setText("⚠ Sunucuya ulaşılamadı");
+        String sorun = SunucuVeri.canliDurumu(a, SunucuVeri.YENI.equals(sunucu) ? 60000L : 180000L);
+        if (sorun.length() > 0) {
+            deger.setText(sorun);
             deger.setTextColor(t.dusuk);
-            durum.setText(z + "  ·  Tailscale açık mı? Beszel girişi yapıldı mı?");
+            durum.setText(z + (a == null ? "  ·  Tailscale açık mı? Beszel girişi yapıldı mı?" : "  ·  kaynak " + SunucuVeri.once((long) a[2])));
+            canli.clear();
+            canliZaman.clear();
+            gCanli.ayarla(new float[0][], new int[0], new String[0], 100, "%");
             return;
         }
         canli.add(new float[] { (float) a[0], (float) a[1] });
-        while (canli.size() > CANLI_NOKTA) canli.remove(0);
+        long simdi = System.currentTimeMillis();
+        canliZaman.add(simdi);
+        while (canli.size() > CANLI_NOKTA || simdi - canliZaman.get(0) > 300000L) {
+            canli.remove(0);
+            canliZaman.remove(0);
+        }
         deger.setText(String.format(Locale.US, "CPU %.0f%%   RAM %.0f%%", a[0], a[1]));
         deger.setTextColor(HermesWidget.renkYuzde(t, Math.max(a[0], a[1])));
-        durum.setText(z + "  ·  3 sn'de bir" + (SunucuVeri.YENI.equals(sunucu) ? "  ·  kaynak Homepage (anlık)"
+        durum.setText(z + "  ·  sorgu sonrası 3 sn" + (SunucuVeri.YENI.equals(sunucu) ? "  ·  kaynak Homepage (anlık)"
             : "  ·  Beszel kaydı " + SunucuVeri.once((long) a[2])) + "  ·  tema: " + t.ad);
         float[][] s = new float[2][canli.size()];
         for (int i = 0; i < canli.size(); i++) { s[0][i] = canli.get(i)[0]; s[1][i] = canli.get(i)[1]; }
@@ -187,6 +218,9 @@ public class CanliActivity extends Activity {
         if (b == null || !b.ok) {
             donanim.setText(b == null ? "—" : (b.girisYok ? "Beszel girişi gerekli (uygulama → Beszel girişi)." : "⚠ " + b.hata));
             donanim.setTextColor(t.dusuk);
+            kaynak.setText("Veri alınamadı");
+            isi.setText("Veri alınamadı");
+            ssd.setText("Veri alınamadı");
         } else {
             donanim.setText((v.cevrimici() ? "" : "⚠ Beszel durumu: " + b.durum + "\n") + v.donanim());
             donanim.setTextColor(v.cevrimici() ? t.chipYazi : t.dusuk);
@@ -218,6 +252,9 @@ public class CanliActivity extends Activity {
             }
             gSaat.ayarla(s, new int[] { t.baslik, t.orta }, new String[] { "CPU", "RAM" }, 100, "%");
             gAg.ayarla(ag, new int[] { t.tamam, t.dusuk }, new String[] { "↑ giden", "↓ gelen" }, 0, "B/s");
+        } else {
+            gSaat.ayarla(new float[0][], new int[0], new String[0], 100, "%");
+            gAg.ayarla(new float[0][], new int[0], new String[0], 0, "B/s");
         }
     }
 

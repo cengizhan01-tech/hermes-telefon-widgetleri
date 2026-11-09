@@ -1,8 +1,23 @@
 # Hermes telefon widget'ları
 
-OpenRouter bakiyenizi, Hermes sunucunuzun durumunu ve ChatGPT/Codex ile Claude limitlerini Android ana ekranında izleyin. Tek uygulamada beş ayrıntılı widget ve bir Durum Şeridi bulunur. İki sunucu ayrı ayrı izlenebilir; sunucu widget'ına iki kez dokununca canlı ekran açılır. Sunucu verileri kendi Hermes Agent + Homepage kurulumunuzdan gelir; Beszel isteğe bağlıdır. Erişim için Tailscale gibi özel bir ağ kullanın. Saf Java, Gradle yok (`aapt2 + javac + d8 + apksigner`).
+OpenRouter bakiyenizi, Hermes sunucunuzun durumunu ve ChatGPT/Codex ile Claude limitlerini Android ana ekranında izleyin. Tek uygulamada beş ayrıntılı widget ve bir Durum Şeridi bulunur. İki sunucu ayrı ayrı izlenebilir; sunucu widget'ına iki kez dokununca canlı ekran açılır. hermesyeni temel verileri kendi Hermes Agent + Homepage kurulumunuzdan gelir. hermesserver için Beszel gerekir; hermesyeni ayrıntıları da Beszel kullanır. Erişim için Tailscale gibi özel bir ağ kullanın. Saf Java, Gradle yok (`aapt2 + javac + d8 + apksigner`).
+
+[Kurulum rehberi](docs/KURULUM.md) · [APK indir](https://github.com/cengizhan01-tech/hermes-telefon-widgetleri/releases/latest) · [Değişiklikler](CHANGELOG.md) · [Hata / öneri](https://github.com/cengizhan01-tech/hermes-telefon-widgetleri/issues/new/choose)
+
+> **Kaynak / APK ayrımı:** `main` dalındaki güncellik, genel durum ve canlı sorgu düzeltmeleri henüz APK olarak yayımlanmadı. Son APK **v1.2.0** bu düzeltmeleri içermez. Ayrıntılar [değişiklik kaydında](CHANGELOG.md).
 
 ## Görünüm
+
+İki makine ve canlı ekran için aşağıdaki çizimler, bölümlerin işlevini anlatır. **Gerçek ekran görüntüsü değildir.** Kişisel veri içermez.
+
+<p>
+  <img src="docs/images/hermesyeni-sema.svg" alt="hermesyeni widget bölümlerinin şeması; gerçek ekran değildir" width="280">
+  <img src="docs/images/hermesserver-sema.svg" alt="hermesserver widget bölümlerinin şeması; gerçek ekran değildir" width="280">
+  <img src="docs/images/canli-sema.svg" alt="Canlı görünüm özelliklerinin şeması; gerçek ekran değildir" width="280">
+</p>
+
+<details>
+<summary>Önceki sürümden telefon önizlemeleri</summary>
 
 Bu önizlemeler gerçek telefon ekran görüntülerinden hazırlandı ve gizlilik için yapay zekâ ile düzenlendi. Kişisel bakiye ve profil bilgileri gizlendi. Görseller tanıtım amaçlıdır; görünen değerler güncel kullanım veya teknik doğrulama kanıtı değildir.
 
@@ -10,6 +25,8 @@ Bu önizlemeler gerçek telefon ekran görüntülerinden hazırlandı ve gizlili
   <a href="docs/images/kota-widgetleri-gizlenmis.png"><img src="docs/images/kota-widgetleri-gizlenmis.png" alt="ChatGPT Kota ve Claude Limiti widget'larının gizlilik için düzenlenmiş görünümü" width="360"></a>
   <a href="docs/images/bakiye-sunucu-widgetleri-gizlenmis.png"><img src="docs/images/bakiye-sunucu-widgetleri-gizlenmis.png" alt="OpenRouter Bakiye, Hermes Sunucu ve Durum Şeridi widget'larının gizlilik için düzenlenmiş görünümü" width="360"></a>
 </p>
+
+</details>
 
 **Hızlı başlangıç:** [Son sürümden](https://github.com/cengizhan01-tech/hermes-telefon-widgetleri/releases/latest) APK'yı indirin ve uygulamayı kurun. Sonra ihtiyacınıza uygun yolu seçin:
 
@@ -24,10 +41,12 @@ Bu önizlemeler gerçek telefon ekran görüntülerinden hazırlandı ve gizlili
 |---|---|---|---|
 | **OR Bakiye** (OpenRouter) | 5×8 | harcama hızı, bitiş tahmini, 12 saatlik grafik, etkin model, anahtar/limit özeti | yalnız OpenRouter API anahtarı |
 | **Yeni Sunucu · hermesyeni** | 5×8 | sunucu durumu (işlemci/bellek/disk/açık kalma süresi), servisler, etkin Hermes modeli, bakım, yedek ve konteyner satırı | sunucu adresi + Homepage + Hermes paneli (+ Beszel, + bakım JSON'u) |
-| **Eski Sunucu · hermesserver** | 5×4 | ikinci sunucunun donanımı, işlemci/bellek/disk, sıcaklık, Nextcloud (sürüm, depolama, kullanıcı, cron, veritabanı yedeği), bakım, yedek, konteynerler | sunucu adresi + Beszel + bakım JSON'u |
+| **Eski Sunucu · hermesserver** | 5×8 önerilir | ikinci sunucunun donanımı, işlemci/bellek/disk, sıcaklık, Nextcloud (sürüm, depolama, kullanıcı, cron, veritabanı yedeği), bakım, yedek, konteynerler | sunucu adresi + Beszel + bakım JSON'u |
 | **ChatGPT Kota** | 5×9 | 5 saatlik ve haftalık Codex kotası, geri sayım, %90 / %85 üstünde bildirim | sunucu adresi + kota JSON'u |
 | **Claude Limiti** | 5×9 | 5 saatlik ve haftalık Claude planı, ek kullanım, tempo ve bitiş tahmini | sunucu adresi + kota JSON'u |
 | **Durum Şeridi** | 5×1 | Hermes durumu, kota yüzdeleri, sunucu CPU bilgisi ve uyarılar | diğer widget'ların önbelleği; doğrudan ağ isteği yok |
+
+Boyutlar öneridir. Sunucu widget tanımları başlangıçta 5×4 kullanır; tüm bölümler için 5×8’e büyütün. Başlatıcıya göre görünüm değişebilir.
 
 ## Kurulum önerisi: Obtainium (otomatik güncellemeli)
 [Obtainium](https://github.com/ImranR98/Obtainium), uygulamaları doğrudan GitHub Sürümleri'nden kuran ve yeni sürüm çıkınca sizi uyaran ücretsiz bir Android uygulamasıdır. Bu depoyu bir kez eklersiniz, sonrası otomatik gider:
@@ -47,7 +66,7 @@ Her yeni sürüm aynı anahtarla imzalandığı için Obtainium onu mevcut uygul
 3. **OR Bakiye** uygulamasını açın:
    - OpenRouter anahtarınızı yapıştırıp kaydedin (yalnız bu telefonda saklanır).
    - Diğer widget'lar için **Sunucu adresi**ni girin (örnek: `100.x.y.z` ya da `sunucum.ornek.ts.net`). Port yazmayın.
-   - İsterseniz Beszel girişini (salt okunur kullanıcı) kaydedin.
+   - hermesserver için Beszel girişini kaydedin. hermesyeni ayrıntıları için de salt okunur Beszel hesabı kullanın.
 4. Ana ekrana uzun basın → Widget'lar → **OR Bakiye / Yeni Sunucu · hermesyeni / Eski Sunucu · hermesserver / ChatGPT Kota / Claude Limiti / Durum Şeridi**.
 
 Beszel'de iki sistemin makine adı (hostname) `hermesyeni` ve `hermesserver` olmalıdır; widget'lar sistemi önce makine adına, sonra kayıt adına göre bulur. Eşleşme yoksa Yeni Sunucu widget'ı öbür sunucunun verisini göstermez.
@@ -74,6 +93,8 @@ Sunucu widget'ları, girdiğiniz adres üzerinde kendi hizmetlerinizden okur:
 | Kota JSON dosyaları | `:3000/images/codex-kota.json`, `:3000/images/claude-limit.json` | ChatGPT Kota, Claude Limiti |
 | OpenRouter | `https://openrouter.ai/api/v1/{key,credits,activity}` (anahtar uygulamada girilir) | OR Bakiye |
 
+Bakım alanları, güvenli örnekler ve üretim adımları için [Bakım JSON rehberine](docs/BAKIM-JSON.md) bakın.
+
 ### Kota JSON biçimi (jeton YOK, yalnız yüzde ve zaman)
 Sunucunuzda 5 dakikada bir çalışan bir betikle üretip Homepage'in `images/` klasörüne yazın:
 
@@ -97,7 +118,9 @@ Bu araçları **özel karakter içermeyen** bir klasöre koyun (örnek: `C:\andr
 ```bash
 KEYSTORE_PASS=<kendi-parolan> TOOLS=/c/android-build bash build-orbakiye.sh
 ```
-Çıktı: `build/orbakiye.apk`. İlk çalıştırmada `$TOOLS/orbakiye.keystore` yoksa oluşturulur. **Keystore dosyasını ve parolasını paylaşmayın, depoya eklemeyin.** Kendi anahtarınızla imzalanan APK, Sürümler'deki APK'nın üzerine "güncelleme" olarak kurulmaz (imza farklı olur); önce eskisini kaldırın.
+Çıktı: `build/orbakiye.apk`. İlk çalıştırmada `$TOOLS/orbakiye.keystore` yoksa oluşturulur. **Keystore dosyasını ve parolasını paylaşmayın, depoya eklemeyin.** Kendi anahtarınızla imzalanan APK, Sürümler'deki APK'nın üzerine "güncelleme" olarak kurulmaz (imza farklı olur). Mevcut uygulamayı kaldırmak ayarlarınızı silebilir. Güncelleme için mevcut imza korunmalıdır.
+
+Hedefli veri denetimleri ve cihaz kontrol listesi için [test rehberine](tests/README.md) bakın.
 
 ## Klasörler
 - `src/net/hermes/orbakiye/`: Java kaynakları (`*Api`, `*Widget`, `Sunucu`, `App`, `Tema`, `Uyari`, `RefreshService`, `MainActivity` / `HermesActivity` / `CanliActivity`)
@@ -114,7 +137,7 @@ En güncel APK ve değişiklikler için [son sürüm sayfasına](https://github.
 
 ## Geri bildirim
 
-Hata bildirmek veya öneri paylaşmak için [Issue açın](https://github.com/cengizhan01-tech/hermes-telefon-widgetleri/issues/new). Telefon modelini, Android sürümünü, ilgili widget'ı ve gördüğünüz sonucu yazın. Sunucu adresi, anahtar, parola veya kota JSON dosyası paylaşmayın.
+Hata bildirmek veya öneri paylaşmak için [Issue açın](https://github.com/cengizhan01-tech/hermes-telefon-widgetleri/issues/new/choose). Telefon modelini, Android sürümünü, ilgili widget'ı ve gördüğünüz sonucu yazın. Sunucu adresi, anahtar, parola veya kota JSON dosyası paylaşmayın.
 
 ## Lisans
 MIT. Bağlayıcı metin `LICENSE` dosyasındadır (İngilizce). Bilgi amaçlı Türkçe özet için `LISANS.tr.md` dosyasına bakın.

@@ -50,6 +50,7 @@ public class BeszelApi {
         // konteynerler: her satir {ad, durum, saglik, cpu%, bellek MB}
         java.util.List<String[]> konteynerler = new java.util.ArrayList<String[]>();
         int konteynerSorun;
+        boolean konteynerOk; // Başarısız sorgu, sağlıklı boş liste sayılmaz.
     }
 
     static void ayarla(Context c) {
@@ -258,7 +259,8 @@ public class BeszelApi {
             JSONObject o = it == null ? null : sistemBul(it, ad, SunucuVeri.YENI.equals(ad), makineler(t));
             JSONObject inf = o == null ? null : o.optJSONObject("info");
             if (inf == null) return null;
-            return new double[] { inf.optDouble("cpu", 0), inf.optDouble("mp", 0), pbZaman(o.optString("updated")) };
+            return new double[] { inf.optDouble("cpu", -1), inf.optDouble("mp", -1), pbZaman(o.optString("updated")),
+                "up".equalsIgnoreCase(o.optString("status")) ? 1 : 0 };
         } catch (Exception e) {
             return null;
         }
@@ -360,6 +362,7 @@ public class BeszelApi {
                 s.konteynerler.add(new String[] { k.optString("name"), durum, saglik,
                     String.format(Locale.US, "%.1f", k.optDouble("cpu", 0)), String.format(Locale.US, "%.0f", k.optDouble("memory", 0)), sorun ? "1" : "0" });
             }
+            s.konteynerOk = it != null;
         } catch (Exception e) { }
         try {
             JSONObject st = new JSONObject(istek("/api/collections/system_stats/records?perPage=1&sort=-created&filter=" + suz(s.sistemId, "type='1m'"), null, t));

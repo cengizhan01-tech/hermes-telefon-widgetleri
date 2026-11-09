@@ -1,0 +1,23 @@
+{
+  "ornek": true,
+  "guncellendi": 0,
+  "hata": "Şema örneği; gerçek ölçüm değildir",
+  "bakim": {
+    "apt": null,
+    "guvenlik": null,
+    "yeniden_baslat": null,
+    "basarisiz_birim": null
+  },
+  "yedek": {
+    "ad": "Örnek yedek",
+    "son": 0,
+    "sonuc": "yok",
+    "test_son": 0,
+    "test_sonuc": "yok"
+  },
+  "konteyner": {
+    "beklenen": null,
+    "calisan": null,
+    "durmus": null
+  }
+}

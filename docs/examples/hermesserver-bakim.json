@@ -1,0 +1,42 @@
+{
+  "ornek": true,
+  "guncellendi": 0,
+  "hata": "Şema örneği; gerçek ölçüm değildir",
+  "bakim": {
+    "apt": null,
+    "guvenlik": null,
+    "yeniden_baslat": null,
+    "basarisiz_birim": null
+  },
+  "yedek": {
+    "ad": "Örnek yedek",
+    "son": 0,
+    "sonuc": "yok",
+    "test_son": 0,
+    "test_sonuc": "yok"
+  },
+  "konteyner": {
+    "beklenen": null,
+    "calisan": null,
+    "durmus": null
+  },
+  "nextcloud": {
+    "surum": null,
+    "php": null,
+    "db": null,
+    "bakim_modu": null,
+    "guncelleme": null,
+    "uygulama_guncelleme": null,
+    "kullanilan": null,
+    "bos": null,
+    "dosya": null,
+    "kullanici": null,
+    "aktif_5dk": null,
+    "aktif_1s": null,
+    "aktif_24s": null,
+    "paylasim": null,
+    "cron_son": 0,
+    "db_yedek_son": 0,
+    "db_yedek_sonuc": "yok"
+  }
+}
