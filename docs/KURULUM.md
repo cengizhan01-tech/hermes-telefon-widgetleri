@@ -25,7 +25,7 @@ bulut-sunucu verisi, aynı Beszel merkezi ve Homepage üzerinden okunur. Uygulam
 Portlar ve `ana-sunucu` / `bulut-sunucu` eşleştirme adları bu sürümde sabittir.
 
 1. Veri merkezini yalnız Tailscale gibi özel ve şifreli ağda erişilebilir tut.
-2. Uygulamadaki **Sunucu adresi** alanına veri merkezinin adresini gir. Port ekleme.
+2. Uygulamadaki **Sunucu adresi** alanına veri merkezinin adresini gir. Port ekleme. Bağlantı http ile kurulur; https desteklenmez.
 3. Beszel'de uygulama için salt okuma kullanıcısı oluştur.
 4. Beszel'de `ana-sunucu` kaydını bu kullanıcıya ata.
 5. Kullanıyorsan `bulut-sunucu` kaydını da aynı kullanıcıya ata.

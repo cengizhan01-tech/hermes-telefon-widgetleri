@@ -4,7 +4,7 @@ import android.content.Context;
 
 /**
  * Sunucu adresi: derlemede sabit YOK. Uygulamada "Sunucu adresi" kutusuna girilir, yalnız bu telefonda saklanır.
- * Kabul edilen girişler: 100.x.y.z, sunucum.ornek.ts.net, http://100.x.y.z, sunucu.local:3000 (port ve yol yok sayılır).
+ * Kabul edilen girişler: 100.x.y.z, sunucum.ornek.ts.net, http://100.x.y.z, sunucu.local:3000 (port ve yol yok sayılır; https yerine de http kullanılır).
  */
 class Sunucu {
     static final String PREFS = "or";
@@ -26,6 +26,11 @@ class Sunucu {
         if (i >= 0) s = s.substring(0, i);
         s = s.trim();
         return s.length() == 0 ? "" : "http://" + s;
+    }
+
+    /** Kullanıcı https yazdı mı? Uygulama yine de http kullanır; ayar ekranı bunu bildirir. */
+    static boolean https() {
+        return ham().trim().toLowerCase(java.util.Locale.ROOT).startsWith("https://");
     }
 
     static boolean var() {

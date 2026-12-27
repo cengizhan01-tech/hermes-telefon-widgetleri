@@ -123,7 +123,7 @@ public class MainActivity extends Activity {
                 widgetSabitle();
             }
         });
-        TextView sunBaslik = yazi("Sunucu adresi (Hermes sunucu, ChatGPT kotası, Claude limiti widget'ları için)", 14, "#9FB3C8");
+        TextView sunBaslik = yazi("Sunucu adresi (Hermes sunucu, ChatGPT kotası, Claude limiti widget'ları için). Bağlantı her zaman http ile kurulur; https desteklenmez.", 14, "#9FB3C8");
         final EditText sunAdres = new EditText(this);
         sunAdres.setHint("100.x.y.z veya sunucu adı");
         sunAdres.setHintTextColor(Color.parseColor("#6B7C8F"));
@@ -137,7 +137,9 @@ public class MainActivity extends Activity {
             public void onClick(View v) {
                 String a = sunAdres.getText().toString().trim();
                 Sunucu.kaydet(MainActivity.this, a);
-                sonuc.setText(Sunucu.var() ? "Sunucu adresi kaydedildi: " + Sunucu.ip() + "\nWidget'lar birkaç saniye içinde güncellenir." : "Sunucu adresi silindi.");
+                sonuc.setText(Sunucu.var() ? "Sunucu adresi kaydedildi: " + Sunucu.ip() + "\nWidget'lar birkaç saniye içinde güncellenir."
+                    + (Sunucu.https() ? "\n⚠ https yazdınız, ama uygulama şifresiz http kullanır. Beszel parolası da http ile gider. Yalnız Tailscale gibi şifreli özel ağda kullanın." : "")
+                    : "Sunucu adresi silindi.");
                 widgetYenile();
                 sendBroadcast(new Intent(MainActivity.this, HermesWidget.class).setAction(HermesWidget.ACTION_REFRESH));
                 sendBroadcast(new Intent(MainActivity.this, CodexWidget.class).setAction(CodexWidget.ACTION_REFRESH));

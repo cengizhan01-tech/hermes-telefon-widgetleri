@@ -17,7 +17,7 @@ Bu adresleri genel internete açma.
 - [bulut-sunucu örneği](examples/bulut-sunucu-bakim.json)
 
 Örnekler yapay veri içerir. `ornek: true` ve sıfır zaman damgaları, gerçek sağlık verisi olarak kullanılmalarını önler.
-`main` dalındaki güncellik düzeltmesi örnek veriyi ayrıca işaretler; v1.2.0 APK bu yeni denetimi içermez.
+v1.2.1 ve sonrası örnek veriyi ayrıca işaretler; v1.2.0 APK bu denetimi içermez.
 Örnekleri canlı dosyaların üzerine kopyalama. Gerçek üreticiyle ölçülmüş değerler yazılmalıdır.
 
 ## Ortak alanlar

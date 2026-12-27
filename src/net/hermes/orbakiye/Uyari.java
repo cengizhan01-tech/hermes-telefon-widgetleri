@@ -121,12 +121,15 @@ public class Uyari {
         e.apply();
     }
 
-    /** ChatGPT/Codex kotasi: 5 saatlik >= %90 ya da haftalik >= %85 ise uyar. Ornek veri uyari uretmez. */
+    /** ChatGPT/Codex kotasi: 5 saatlik >= %90 ya da haftalik >= %85 ise uyar. Eski/ornek veri uyari uretmez. */
     static void kotaKontrol(Context c, CodexApi.Veri k) {
         if (!acik(c) || k == null || !k.var || k.ornek) return;
-        degerlendir(c, "kota_kisa", k.kisaYuzde >= 90, 1, "ChatGPT 5 saatlik kotan bitmek üzere",
+        if (!CodexApi.taze(k)) return;
+        boolean kisaGecerli = !ClaudeApi.yenilenmis(k.kisaYenilenme);
+        boolean uzunGecerli = !ClaudeApi.yenilenmis(k.uzunYenilenme);
+        degerlendir(c, "kota_kisa", kisaGecerli && k.kisaYuzde >= 90, 1, "ChatGPT 5 saatlik kotan bitmek üzere",
             String.format(Locale.US, "5 saatlik pencere %%%.0f dolu. Yenilenme: %s. Biterse Hermes ücretli OpenRouter yedeğine düşebilir.", k.kisaYuzde, CodexApi.kalan(k.kisaYenilenme)));
-        degerlendir(c, "kota_uzun", k.uzunYuzde >= 85, 1, "ChatGPT haftalık kotan bitmek üzere",
+        degerlendir(c, "kota_uzun", uzunGecerli && k.uzunYuzde >= 85, 1, "ChatGPT haftalık kotan bitmek üzere",
             String.format(Locale.US, "Haftalık pencere %%%.0f dolu. Yenilenme: %s.", k.uzunYuzde, CodexApi.kalan(k.uzunYenilenme)));
     }
 
@@ -150,9 +153,12 @@ public class Uyari {
             "Hermes sunucusu yanıt vermiyor. Tailscale kapalı ya da sunucu/İnternet kapalı olabilir.");
         if (!v.ulasildi) return;
 
-        // servisler
+        // servisler: bu adreste bir kez ayakta görülmemiş servis kurulu sayılmaz, uyarı üretmez
+        // shortcut: kurulup sonra kaldırılan servis uyarmayı sürdürür; servis listesi ayarlanabilir olunca çözülür
         for (HermesApi.Svc s : v.servisler) {
-            degerlendir(c, "svc_" + s.kisa, !s.ok, 2, s.ad + " kapandı",
+            String goruldu = "g_" + Sunucu.ip() + "_" + s.kisa;
+            if (s.ok) p(c).edit().putBoolean(goruldu, true).apply();
+            if (p(c).getBoolean(goruldu, false)) degerlendir(c, "svc_" + s.kisa, !s.ok, 2, s.ad + " kapandı",
                 s.ad + " yanıt vermiyor (kod " + s.kod + "). Sunucuda servis durmuş olabilir.");
         }
 

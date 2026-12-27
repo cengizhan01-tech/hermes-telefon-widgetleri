@@ -4,7 +4,7 @@ OpenRouter bakiyenizi, Hermes sunucunuzun durumunu ve ChatGPT/Codex ile Claude l
 
 [Kurulum rehberi](docs/KURULUM.md) · [APK indir](https://github.com/cengizhan01-tech/hermes-telefon-widgetleri/releases/latest) · [Değişiklikler](CHANGELOG.md) · [Hata / öneri](https://github.com/cengizhan01-tech/hermes-telefon-widgetleri/issues/new/choose)
 
-> **Kaynak / APK ayrımı:** `main` dalındaki güncellik, genel durum ve canlı sorgu düzeltmeleri henüz APK olarak yayımlanmadı. Son APK **v1.2.0** bu düzeltmeleri içermez. Ayrıntılar [değişiklik kaydında](CHANGELOG.md).
+> **v1.2.1:** Yanlış kota ve servis uyarıları düzeltildi. Sunucu adları `ana-sunucu` ve `bulut-sunucu` oldu; v1.2.0'dan geçiyorsanız Beszel ve bakım JSON adlarınızı değiştirin. Ayrıntılar [değişiklik kaydında](CHANGELOG.md).
 
 ## Görünüm
 
@@ -108,7 +108,7 @@ Sunucunuzda 5 dakikada bir çalışan bir betikle üretip Homepage'in `images/` 
 
 ## Gizlilik ve güvenlik
 - Yerel ve hassas dosyalar için `.gitignore` kuralları vardır. Bu kurallar gizli bilgilerin yanlışlıkla yayımlanmasını tek başına önlemez. Anahtar, parola, jeton veya imza anahtarı (keystore) paylaşmayın. OpenRouter anahtarı, Beszel girişi ve sunucu adresi **uygulamanın içinde** girilir, yalnız uygulamanın özel alanında (SharedPreferences) saklanır.
-- Uygulama sunucunuza düz `http` ile bağlanır (`res/xml/network_security_config.xml`: sunucu adresi kullanıcıya özel olduğu için düz http bütün adreslere serbesttir; https doğrulaması aynen sürer). Bu yüzden sunucunuzu **yalnız Tailscale gibi özel ve şifreli bir ağdan erişilebilir** tutun, internete açmayın.
+- Uygulama sunucunuza düz `http` ile bağlanır; `https://` yazsanız da `http` kullanır (`res/xml/network_security_config.xml`: sunucu adresi kullanıcıya özel olduğu için düz http bütün adreslere serbesttir; OpenRouter bağlantısında https doğrulaması aynen sürer). Bu yüzden sunucunuzu **yalnız Tailscale gibi özel ve şifreli bir ağdan erişilebilir** tutun, internete açmayın.
 - APK'yı yalnız bu deponun Sürümler sayfasından indirin ve SHA-256 değerini sürüm notuyla karşılaştırın. İsterseniz aşağıdaki gibi kendiniz derleyin.
 
 ## Derleme (kendiniz derlemek isterseniz)
