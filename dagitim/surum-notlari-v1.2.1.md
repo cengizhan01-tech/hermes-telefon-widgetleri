@@ -2,7 +2,7 @@
 
 **İndir:** aşağıdaki `hermes-telefon-widgetleri-v1.2.1.apk` dosyasını telefona indirin (Android 7.0 ve üzeri).
 
-**SHA-256:** `[imzalı derlemeden sonra yazılacak]`
+**SHA-256:** `d72210d7d98423c8da7f956f5769f0a57544ba95f707fcdd62b360abb884f7a0`
 
 ### Bu sürümde değişen
 - **Eski ChatGPT/Codex kotası uyarı üretmez.** Veri 30 dakikadan eskiyse, zaman damgası yoksa veya pencerenin yenilenme anı geçtiyse bildirim gelmez.
