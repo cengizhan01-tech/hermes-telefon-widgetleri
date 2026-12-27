@@ -6,6 +6,8 @@ OpenRouter bakiyenizi, Hermes sunucunuzun durumunu ve ChatGPT/Codex ile Claude l
 
 > **v1.2.1:** Yanlış kota ve servis uyarıları düzeltildi. Sunucu adları `ana-sunucu` ve `bulut-sunucu` oldu; v1.2.0'dan geçiyorsanız Beszel ve bakım JSON adlarınızı değiştirin. Ayrıntılar [değişiklik kaydında](CHANGELOG.md).
 
+> **Durum: bakım modu.** Yeni özellik planlanmıyor; yalnız hatalar düzeltilir.
+
 ## Görünüm
 
 İki makine ve canlı ekran için aşağıdaki çizimler, bölümlerin işlevini anlatır. **Gerçek ekran görüntüsü değildir.** Kişisel veri içermez.
@@ -15,18 +17,6 @@ OpenRouter bakiyenizi, Hermes sunucunuzun durumunu ve ChatGPT/Codex ile Claude l
   <img src="docs/images/bulut-sunucu-sema.svg" alt="bulut-sunucu widget bölümlerinin şeması; gerçek ekran değildir" width="280">
   <img src="docs/images/canli-sema.svg" alt="Canlı görünüm özelliklerinin şeması; gerçek ekran değildir" width="280">
 </p>
-
-<details>
-<summary>Önceki sürümden telefon önizlemeleri</summary>
-
-Bu önizlemeler gerçek telefon ekran görüntülerinden hazırlandı ve gizlilik için yapay zekâ ile düzenlendi. Kişisel bakiye ve profil bilgileri gizlendi. Görseller tanıtım amaçlıdır; görünen değerler güncel kullanım veya teknik doğrulama kanıtı değildir.
-
-<p>
-  <a href="docs/images/kota-widgetleri-gizlenmis.png"><img src="docs/images/kota-widgetleri-gizlenmis.png" alt="ChatGPT Kota ve Claude Limiti widget'larının gizlilik için düzenlenmiş görünümü" width="360"></a>
-  <a href="docs/images/bakiye-sunucu-widgetleri-gizlenmis.png"><img src="docs/images/bakiye-sunucu-widgetleri-gizlenmis.png" alt="OpenRouter Bakiye, Hermes Sunucu ve Durum Şeridi widget'larının gizlilik için düzenlenmiş görünümü" width="360"></a>
-</p>
-
-</details>
 
 **Hızlı başlangıç:** [Son sürümden](https://github.com/cengizhan01-tech/hermes-telefon-widgetleri/releases/latest) APK'yı indirin ve uygulamayı kurun. Sonra ihtiyacınıza uygun yolu seçin:
 
@@ -81,55 +71,16 @@ pwsh -File tools/telefona-kur.ps1
 ```
 Betik en son sürümü GitHub'dan indirir, SHA-256 değerini sürüm notuyla karşılaştırır, kurar ve uygulamayı açar. Eski sürüm varsa üstüne güncellenir, ayarlarınız korunur. Yerel bir APK için `-Apk dosya.apk` verin.
 
-## Veri nereden geliyor
-Sunucu widget'ları, girdiğiniz adres üzerinde kendi hizmetlerinizden okur:
-
-| Kaynak | Adres | Kullanan |
-|---|---|---|
-| Homepage kaynak API'si | `:3000/api/widgets/resources?type=cpu\|memory\|disk\|uptime\|cputemp` | Ana Sunucu |
-| Hermes paneli | `:9119/api/status`, `:9119/api/model/info` | Ana Sunucu |
-| Beszel (PocketBase) | `:8090/api/collections/...` (e-posta ve parola uygulamada girilir) | iki sunucu widget'ı, canlı ekran |
-| Bakım JSON dosyaları | `:3000/images/ana-sunucu-bakim.json`, `:3000/images/bulut-sunucu-bakim.json` (apt, yedek, konteyner, Nextcloud; gizli bilgi YOK) | iki sunucu widget'ı, canlı ekran |
-| Kota JSON dosyaları | `:3000/images/codex-kota.json`, `:3000/images/claude-limit.json` | ChatGPT Kota, Claude Limiti |
-| OpenRouter | `https://openrouter.ai/api/v1/{key,credits,activity}` (anahtar uygulamada girilir) | OR Bakiye |
-
-Bakım alanları, güvenli örnekler ve üretim adımları için [Bakım JSON rehberine](docs/BAKIM-JSON.md) bakın.
-
-### Kota JSON biçimi (jeton YOK, yalnız yüzde ve zaman)
-Sunucunuzda 5 dakikada bir çalışan bir betikle üretip Homepage'in `images/` klasörüne yazın:
-
-```json
-{"guncellendi": 1791017716,
- "kisa":  {"kullanilan": 0.0, "yenilenme": 1791035716},
- "uzun":  {"kullanilan": 2.0, "yenilenme": 1791580475},
- "hata": ""}
-```
-`claude-limit.json` ayrıca `plan` ve `ekstra: {acik, harcanan, limit, para}` alanlarını taşır. Değerler yüzde, zamanlar epoch saniyesidir.
-
 ## Gizlilik ve güvenlik
 - Yerel ve hassas dosyalar için `.gitignore` kuralları vardır. Bu kurallar gizli bilgilerin yanlışlıkla yayımlanmasını tek başına önlemez. Anahtar, parola, jeton veya imza anahtarı (keystore) paylaşmayın. OpenRouter anahtarı, Beszel girişi ve sunucu adresi **uygulamanın içinde** girilir, yalnız uygulamanın özel alanında (SharedPreferences) saklanır.
 - Uygulama sunucunuza düz `http` ile bağlanır; `https://` yazsanız da `http` kullanır (`res/xml/network_security_config.xml`: sunucu adresi kullanıcıya özel olduğu için düz http bütün adreslere serbesttir; OpenRouter bağlantısında https doğrulaması aynen sürer). Bu yüzden sunucunuzu **yalnız Tailscale gibi özel ve şifreli bir ağdan erişilebilir** tutun, internete açmayın.
-- APK'yı yalnız bu deponun Sürümler sayfasından indirin ve SHA-256 değerini sürüm notuyla karşılaştırın. İsterseniz aşağıdaki gibi kendiniz derleyin.
+- APK'yı yalnız bu deponun Sürümler sayfasından indirin ve SHA-256 değerini sürüm notuyla karşılaştırın. İsterseniz [kendiniz derleyin](docs/DERLEME.md).
 
-## Derleme (kendiniz derlemek isterseniz)
-Gerekenler: JDK 17, Android SDK (build-tools 34.0.0, platforms/android-34), Windows, Git Bash ve Python.
-Bu araçları **özel karakter içermeyen** bir klasöre koyun (örnek: `C:\android-build`; içinde `jdk-17*/` ve `sdk/` olmalı).
-
-```bash
-KEYSTORE_PASS=<kendi-parolan> TOOLS=/c/android-build bash build-orbakiye.sh
-```
-Çıktı: `build/orbakiye.apk`. İlk çalıştırmada `$TOOLS/orbakiye.keystore` yoksa oluşturulur. **Keystore dosyasını ve parolasını paylaşmayın, depoya eklemeyin.** Kendi anahtarınızla imzalanan APK, Sürümler'deki APK'nın üzerine "güncelleme" olarak kurulmaz (imza farklı olur). Mevcut uygulamayı kaldırmak ayarlarınızı silebilir. Güncelleme için mevcut imza korunmalıdır.
-
-Hedefli veri denetimleri ve cihaz kontrol listesi için [test rehberine](tests/README.md) bakın.
-
-## Klasörler
-- `src/net/hermes/orbakiye/`: Java kaynakları (`*Api`, `*Widget`, `Sunucu`, `App`, `Tema`, `Uyari`, `RefreshService`, `MainActivity` / `HermesActivity` / `CanliActivity`)
-- `res/`: düzenler, temalar (aurora, cyber, ice, matrix, ocean, sunset), widget tanımları
-- `tools/telefona-kur.ps1`: bilgisayardan tek komutla kurulum (adb)
-- `tools/claude-limit-gonder.ps1`: eski yöntem; Claude limit JSON'unu adb ile telefona iter (artık sunucudan okunuyor, yedek olarak duruyor)
-- `build-orbakiye.sh`: derleme betiği
-- `dagitim/`: yayına hazır imzalı APK ve sürüm notu (etiket gönderilince Sürüm buradan otomatik oluşur)
-- `.github/workflows/surum.yml`: etiket (`v*`) gönderilince APK'nın SHA-256'sını sürüm notuyla doğrulayıp Sürümü kendiliğinden oluşturan iş akışı
+## Teknik belgeler
+- [Veri kaynakları ve kota JSON biçimi](docs/VERI-KAYNAKLARI.md)
+- [Bakım JSON rehberi](docs/BAKIM-JSON.md)
+- [Kendiniz derleme ve klasör yapısı](docs/DERLEME.md)
+- [Testler ve cihaz kontrol listesi](tests/README.md)
 
 ## Sürümler
 
