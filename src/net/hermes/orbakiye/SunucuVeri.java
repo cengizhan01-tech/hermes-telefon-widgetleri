@@ -10,8 +10,8 @@ import java.util.Locale;
  * bunlardan Türkçe metin üreten ortak yardımcılar. İki widget ve canlı ekran bunu kullanır.
  */
 class SunucuVeri {
-    static final String YENI = "hermesyeni";    // Hermes + tüm servisler
-    static final String ESKI = "hermesserver";  // yalnız Nextcloud
+    static final String YENI = "ana-sunucu";    // Hermes + tüm servisler
+    static final String ESKI = "bulut-sunucu";  // yalnız Nextcloud
 
     String ad;
     BeszelApi.Sonuc bes;

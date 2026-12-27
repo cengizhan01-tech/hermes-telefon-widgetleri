@@ -26,8 +26,8 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Bir sunucunun canlı ekranı (extra "sunucu" = hermesyeni | hermesserver).
- * 3 sn'de bir CPU/RAM (hermesyeni: Homepage, gerçek anlık; hermesserver: Beszel, dakikada bir değişir),
+ * Bir sunucunun canlı ekranı (extra "sunucu" = ana-sunucu | bulut-sunucu).
+ * 3 sn'de bir CPU/RAM (ana-sunucu: Homepage, gerçek anlık; bulut-sunucu: Beszel, dakikada bir değişir),
  * 60 sn'de bir tam veri (Beszel + bakım JSON) ve son 1 saatin grafiği. Ekran kapanınca sorgu durur.
  */
 public class CanliActivity extends Activity {
@@ -62,7 +62,7 @@ public class CanliActivity extends Activity {
         sv.addView(k);
         setContentView(sv);
 
-        TextView bas = yazi(yeni ? "✦ YENİ SUNUCU · hermesyeni" : "☁ ESKİ SUNUCU · hermesserver", 22, t.baslik);
+        TextView bas = yazi(yeni ? "✦ ANA SUNUCU · ana-sunucu" : "☁ BULUT SUNUCU · bulut-sunucu", 22, t.baslik);
         bas.setTypeface(t.mono ? Typeface.MONOSPACE : Typeface.DEFAULT_BOLD, Typeface.BOLD);
         k.addView(bas);
         k.addView(deger = yazi("Yükleniyor…", 26, t.tamam));

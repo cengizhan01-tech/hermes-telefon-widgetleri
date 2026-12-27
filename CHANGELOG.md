@@ -4,9 +4,9 @@
 
 - Eski bakım dosyasının konteyner alarmına katılması engellendi.
 - Bilinmeyen veri, önceki alarmı otomatik olarak düzelmiş saymıyor.
-- hermesyeni başlığı bakım, yedek ve konteyner durumunu birlikte değerlendiriyor.
+- ana-sunucu başlığı bakım, yedek ve konteyner durumunu birlikte değerlendiriyor.
 - Eksik bakım alanları ve başarısız Beszel konteyner sorgusu sağlıklı sayılmıyor.
-- hermesserver canlı ekranı eski ve çevrim dışı ölçümleri grafiğe eklemiyor.
+- bulut-sunucu canlı ekranı eski ve çevrim dışı ölçümleri grafiğe eklemiyor.
 - Canlı ekran aynı anda tek sorgu yürütüyor; önceki ekran oturumunun sonuçlarını yok sayıyor.
 - Kurulum rehberi, anonim JSON örnekleri ve regresyon kontrolleri eklendi.
 - Şematik tanıtım görselleri eklendi. Gerçek telefon ekranı olarak sunulmuyor.

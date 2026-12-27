@@ -15,22 +15,22 @@ Bu sürüm, belirli bir kişisel kurulumdan geliştirilmiştir. Genel amaçlı, 
 
 | Kullanım | Gerekli bileşenler |
 |---|---|
-| hermesyeni temel göstergeleri | Özel ağ, Homepage `:3000`, Hermes paneli `:9119` |
-| hermesyeni ayrıntıları ve tam sağlık durumu | Beszel `:8090` ve `hermesyeni-bakim.json` |
-| hermesserver widget'ı | Beszel `:8090` ve `hermesserver-bakim.json` |
+| ana-sunucu temel göstergeleri | Özel ağ, Homepage `:3000`, Hermes paneli `:9119` |
+| ana-sunucu ayrıntıları ve tam sağlık durumu | Beszel `:8090` ve `ana-sunucu-bakim.json` |
+| bulut-sunucu widget'ı | Beszel `:8090` ve `bulut-sunucu-bakim.json` |
 | Kota widget'ları | `codex-kota.json` veya `claude-limit.json` |
 
 Uygulamadaki tek adres, ortak veri merkezidir. Homepage, Beszel ve JSON dosyalarına bu adres üzerinden erişilir.
-hermesserver verisi, aynı Beszel merkezi ve Homepage üzerinden okunur. Uygulamaya ikinci bir adres girilmez.
-Portlar ve `hermesyeni` / `hermesserver` eşleştirme adları bu sürümde sabittir.
+bulut-sunucu verisi, aynı Beszel merkezi ve Homepage üzerinden okunur. Uygulamaya ikinci bir adres girilmez.
+Portlar ve `ana-sunucu` / `bulut-sunucu` eşleştirme adları bu sürümde sabittir.
 
 1. Veri merkezini yalnız Tailscale gibi özel ve şifreli ağda erişilebilir tut.
 2. Uygulamadaki **Sunucu adresi** alanına veri merkezinin adresini gir. Port ekleme.
 3. Beszel'de uygulama için salt okuma kullanıcısı oluştur.
-4. Beszel'de `hermesyeni` kaydını bu kullanıcıya ata.
-5. Kullanıyorsan `hermesserver` kaydını da aynı kullanıcıya ata.
+4. Beszel'de `ana-sunucu` kaydını bu kullanıcıya ata.
+5. Kullanıyorsan `bulut-sunucu` kaydını da aynı kullanıcıya ata.
 6. Uygulamadaki **Beszel girişi** denemesini çalıştır.
-7. Sonuçta `hermesyeni` ve `hermesserver` eşleştirmelerini kontrol et.
+7. Sonuçta `ana-sunucu` ve `bulut-sunucu` eşleştirmelerini kontrol et.
 8. İlgili widget'ı ekle. İlk görünümü büyüterek tüm bölümleri incele.
 
 Beszel'e yönetici hesabıyla bağlanma. Makine adı biliniyorsa kayıt adını değiştirmek eşleştirmeyi değiştirmez.

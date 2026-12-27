@@ -144,7 +144,7 @@ public class RefreshService extends Service {
         Uyari.claudeKontrol(c, kv);
 
         int[] nids = m.getAppWidgetIds(new ComponentName(c, NextcloudWidget.class));
-        // shortcut: hermesserver uyarıları yalnız Nextcloud widget'ı ekliyken çalışır; widget'sız uyarı istenirse burada her zaman çek
+        // shortcut: bulut-sunucu uyarıları yalnız Nextcloud widget'ı ekliyken çalışır; widget'sız uyarı istenirse burada her zaman çek
         if (nids.length > 0) Uyari.sunucuKontrol(c, NextcloudWidget.guncelle(c, m, nids));
         DurumWidget.guncelle(c, m);
     }

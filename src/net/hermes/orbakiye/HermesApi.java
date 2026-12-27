@@ -65,7 +65,7 @@ public class HermesApi {
         List<Svc> servisler = new ArrayList<Svc>();
         long zaman;
         BeszelApi.Sonuc bes;
-        SunucuVeri sv;   // bes + hermesyeni-bakim.json (bakım, yedek, konteyner metinleri)
+        SunucuVeri sv;   // bes + ana-sunucu-bakim.json (bakım, yedek, konteyner metinleri)
     }
 
     static String get(String url, int ms) throws Exception {

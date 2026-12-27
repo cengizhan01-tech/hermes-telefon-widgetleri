@@ -181,7 +181,7 @@ public class Uyari {
     }
 
     /**
-     * Bir sunucunun Beszel + bakım JSON denetimi (hermesyeni ve hermesserver). Beszel'e ulaşılamazsa
+     * Bir sunucunun Beszel + bakım JSON denetimi (ana-sunucu ve bulut-sunucu). Beszel'e ulaşılamazsa
      * ya da bakım verisi eski/eksikse ilgili konu uyarı üretmez (bayat veri yanlış alarm vermesin).
      */
     static void sunucuKontrol(Context c, SunucuVeri d) {

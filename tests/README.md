@@ -19,8 +19,8 @@ if ($LASTEXITCODE -ne 0) { throw 'Regresyon kontrolü başarısız' }
 
 ## Cihazda ayrıca kontrol et
 
-1. hermesyeni için sağlıklı, eksik bakım ve yedek hatası durumlarında başlığı kontrol et.
-2. hermesserver ajanı durunca canlı grafiğin eski veriyi ilerletmediğini kontrol et.
+1. ana-sunucu için sağlıklı, eksik bakım ve yedek hatası durumlarında başlığı kontrol et.
+2. bulut-sunucu ajanı durunca canlı grafiğin eski veriyi ilerletmediğini kontrol et.
 3. Yavaş bağlantıda canlı ekranı arka plana alıp geri aç. Eski sonuç yeni ekranı değiştirmemeli.
 4. Ekranı döndürüp geri dön. Önceki Activity isteği zaman aşımına kadar sürebilir; yeni görünümü değiştirmemeli.
 5. Yarım ve tam boy widget görünümünü ayrı kontrol et.

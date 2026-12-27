@@ -137,7 +137,7 @@ public class BeszelApi {
         if (ad.startsWith("nvme")) return "SSD";
         if (ad.startsWith("acpitz")) return "anakart";
         if (ad.startsWith("pch")) return "yonga seti";
-        if (ad.startsWith("k10temp")) return "CPU";          // AMD Ryzen (hermesyeni)
+        if (ad.startsWith("k10temp")) return "CPU";          // AMD Ryzen (ana-sunucu)
         if (ad.startsWith("spd5118")) return "RAM";          // DDR5 bellek modülü sensörü
         if (ad.startsWith("amdgpu")) return "GPU";
         return ad;
@@ -266,7 +266,7 @@ public class BeszelApi {
         }
     }
 
-    /** Hermes Sunucu widget'ı: hermesyeni; bu adla sistem yoksa ilk sistem (tek sunuculu kurulumlar için). */
+    /** Hermes Sunucu widget'ı: ana-sunucu; bu adla sistem yoksa ilk sistem (tek sunuculu kurulumlar için). */
     static Sonuc getir() {
         return getir(SunucuVeri.YENI, true);
     }

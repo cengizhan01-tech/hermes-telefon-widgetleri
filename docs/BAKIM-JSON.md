@@ -4,8 +4,8 @@ Widget, bu dosyaları yalnız okur. Bu rehber canlı sistemde değişiklik yapma
 
 ## Adresler
 
-- `hermesyeni`: Homepage üzerindeki `/images/hermesyeni-bakim.json`
-- `hermesserver`: Aynı Homepage üzerindeki `/images/hermesserver-bakim.json`
+- `ana-sunucu`: Homepage üzerindeki `/images/ana-sunucu-bakim.json`
+- `bulut-sunucu`: Aynı Homepage üzerindeki `/images/bulut-sunucu-bakim.json`
 
 Dosyaları Homepage'in sunulan `images` klasörüne yerleştir. Gerçek disk yolu kuruluma göre değişir.
 Uygulamadan erişilen adres `http://<özel-adres>:3000/images/<dosya>` biçimindedir.
@@ -13,8 +13,8 @@ Bu adresleri genel internete açma.
 
 ## Örnek dosyalar
 
-- [hermesyeni örneği](examples/hermesyeni-bakim.json)
-- [hermesserver örneği](examples/hermesserver-bakim.json)
+- [ana-sunucu örneği](examples/ana-sunucu-bakim.json)
+- [bulut-sunucu örneği](examples/bulut-sunucu-bakim.json)
 
 Örnekler yapay veri içerir. `ornek: true` ve sıfır zaman damgaları, gerçek sağlık verisi olarak kullanılmalarını önler.
 `main` dalındaki güncellik düzeltmesi örnek veriyi ayrıca işaretler; v1.2.0 APK bu yeni denetimi içermez.
@@ -41,7 +41,7 @@ Bu adresleri genel internete açma.
 Donanım bilgileri için `bakim.os`, `cekirdek` ve `docker` isteğe bağlıdır.
 Yedek zamanı dört günden eskiyse uygulama uyarır. Bu eşik Salı/Cuma düzeninden gelir; farklı düzende uyarlama gerekir.
 
-## hermesserver için Nextcloud alanları
+## bulut-sunucu için Nextcloud alanları
 
 `nextcloud` nesnesi aşağıdaki alanları kullanır:
 
@@ -59,8 +59,8 @@ Uygulama, Nextcloud cron için 20 dakika ve veritabanı yedeği için iki gün s
 
 ## Üretim sırası
 
-1. `hermesyeni` bakım üreticisi, yalnız `hermesyeni` ölçümlerini toplasın.
-2. `hermesserver` bakım üreticisi, yalnız `hermesserver` ölçümlerini toplasın.
+1. `ana-sunucu` bakım üreticisi, yalnız `ana-sunucu` ölçümlerini toplasın.
+2. `bulut-sunucu` bakım üreticisi, yalnız `bulut-sunucu` ölçümlerini toplasın.
 3. Mevcut yedek işlerinin sonuç kayıtlarını kullan. Dosyanın varlığını yedek başarısı sayma.
 4. Toplanamayan alanı `null` veya açık hata olarak bırak. Bilinmeyen değeri sıfır yapma.
 5. Gerçek toplama zamanı ile `guncellendi` alanını yaz. Eski ölçümleri yalnız tarih değiştirerek yenileme.
